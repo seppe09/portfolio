@@ -346,8 +346,8 @@ const TERMINAL_TABS: TerminalTab[] = [
       { text: '' },
       { text: 'GET /api/orders/ 200  31ms', tone: 'muted' },
       { text: 'GET /api/budget/2025/ 200  18ms', tone: 'muted' },
-      { text: 'POST /api/checkout/ 202  9ms  → task 8f2c queued', tone: 'accent' },
-      { text: '[worker] task 8f2c done — invoice.pdf  1.4s', tone: 'accent' },
+      { text: 'POST /api/checkout/ 202 9ms → task 8f2c queued', tone: 'accent' },
+      { text: '[worker] task 8f2c done — invoice.pdf 1.4s', tone: 'accent' },
     ],
   },
   {
@@ -362,7 +362,7 @@ const TERMINAL_TABS: TerminalTab[] = [
       { text: 'GROUP BY c.name ORDER BY spent DESC;', tone: 'ink' },
       { text: '' },
       { text: '-> Index Scan using idx_ledger_acct_month', tone: 'accent' },
-      { text: 'Execution Time: 1.84 ms  (1 query, 0 Python loops)', tone: 'accent' },
+      { text: 'Execution Time: 1.84ms (1 query, 0 Python loops)', tone: 'accent' },
     ],
   },
   {
@@ -373,10 +373,10 @@ const TERMINAL_TABS: TerminalTab[] = [
       { text: '[+] fastapi ready  /api/documents/ingest', tone: 'ink' },
       { text: '[+] celery  ready  queue=embeddings', tone: 'ink' },
       { text: '' },
-      { text: 'POST /api/documents/ingest 202  11ms  → job 9a1e', tone: 'muted' },
+      { text: 'POST /api/documents/ingest 202 11ms → job 9a1e', tone: 'muted' },
       { text: '[worker] chunked 42 passages → vectors persisted', tone: 'ink' },
-      { text: 'POST /api/query 200  186ms', tone: 'accent' },
-      { text: '[rag] retrieved top-4 passages · grounded reply sent', tone: 'accent' },
+      { text: 'POST /api/query 200 186ms', tone: 'accent' },
+      { text: '[rag] top-4 passages retrieved · grounded reply', tone: 'accent' },
     ],
   },
 ]
@@ -431,7 +431,7 @@ function Terminal() {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="min-h-[14.5rem] w-full max-w-full overflow-x-auto px-3 py-3.5 font-mono text-[0.72rem] leading-relaxed text-band-muted sm:min-h-[15.5rem] sm:px-4 sm:py-4 sm:text-[0.86rem]"
+          className="min-h-[14.25rem] w-full max-w-full overflow-x-auto px-3 py-3.5 font-mono text-[0.68rem] leading-[1.7] text-band-muted sm:min-h-[15.5rem] sm:px-4 sm:py-4 sm:text-[0.84rem] sm:leading-relaxed"
         >
           <code>
             {activeTab.lines.map((line, idx) => (
