@@ -36,6 +36,10 @@
     font-stretch: var(--display-stretch);
     letter-spacing: var(--heading-tracking);
   }
+  a, button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -62,4 +66,12 @@
 
 .animate-terminal-in {
   animation: terminal-fade var(--motion-fast) ease-out both;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

@@ -7,6 +7,7 @@ import {
   FileText,
   GitBranch,
   Layers,
+  Menu,
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -18,6 +19,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import {
   certificates,
   CONTACT_EMAIL,
@@ -54,9 +64,11 @@ function matchesTool(project: Project, tool: string) {
 function CopyEmailButton({
   variant = 'band',
   label = 'Copy email',
+  className,
 }: {
   variant?: 'band' | 'subtle'
   label?: string
+  className?: string
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -80,7 +92,7 @@ function CopyEmailButton({
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-band-border/80 px-2.5 py-1 font-mono text-xs text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent"
+        className={`inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-band-border/80 px-3 py-1 font-mono text-xs text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent sm:min-h-9 sm:px-2.5${className ? ` ${className}` : ''}`}
         aria-label={`Copy ${CONTACT_EMAIL}`}
       >
         {copied ? (
@@ -102,7 +114,7 @@ function CopyEmailButton({
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-band-border px-5 py-3 text-sm font-medium text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent"
+      className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-band-border px-5 py-3 text-sm font-medium text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent sm:w-auto${className ? ` ${className}` : ''}`}
     >
       {copied ? (
         <>
@@ -119,11 +131,84 @@ function CopyEmailButton({
   )
 }
 
+function MobileMenu({
+  activeSection,
+  tabIndex = 0,
+}: {
+  activeSection: string
+  tabIndex?: number
+}) {
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <button
+          type="button"
+          tabIndex={tabIndex}
+          aria-label="Open navigation menu"
+          className="inline-flex size-11 items-center justify-center rounded-md border border-band-border text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent md:hidden"
+        >
+          <Menu size={20} strokeWidth={ICON} aria-hidden="true" />
+        </button>
+      </SheetTrigger>
+      <SheetContent
+        side="right"
+        className="w-[min(86vw,21rem)] border-band-border bg-band p-0 text-band-ink [&_[data-slot=sheet-close]]:top-4 [&_[data-slot=sheet-close]]:right-4 [&_[data-slot=sheet-close]]:flex [&_[data-slot=sheet-close]]:size-10 [&_[data-slot=sheet-close]]:items-center [&_[data-slot=sheet-close]]:justify-center [&_[data-slot=sheet-close]]:rounded-md [&_[data-slot=sheet-close]]:text-band-ink"
+      >
+        <SheetHeader className="border-b border-band-border px-5 py-4 text-left">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="size-8 text-accent" />
+            <div>
+              <SheetTitle className="type-display text-base text-band-ink">Mod Sahil</SheetTitle>
+              <SheetDescription className="font-mono text-[0.7rem] text-band-muted">
+                Python back-end · B.Com
+              </SheetDescription>
+            </div>
+          </div>
+        </SheetHeader>
+
+        <nav aria-label="Mobile navigation" className="flex flex-1 flex-col gap-1 px-4 py-4">
+          {NAV_ITEMS.map((item) => {
+            const active = activeSection === item.id
+            return (
+              <SheetClose asChild key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  aria-current={active ? 'location' : undefined}
+                  className={`flex min-h-12 items-center justify-between rounded-md px-3.5 text-base font-medium transition-colors ${
+                    active
+                      ? 'bg-band-2 text-accent'
+                      : 'text-band-ink hover:bg-band-2/60'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {active && <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />}
+                </a>
+              </SheetClose>
+            )
+          })}
+        </nav>
+
+        <div className="mt-auto space-y-3 border-t border-band-border px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+          >
+            Email Mod
+            <ArrowRight size={16} strokeWidth={ICON} aria-hidden="true" />
+          </a>
+          <CopyEmailButton />
+          <ProfileLinkBar />
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
 function StickyNav({ activeSection, visible }: { activeSection: string; visible: boolean }) {
   return (
     <div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 top-0 z-40 border-b border-band-border/80 bg-band/95 text-band-ink backdrop-blur-md transition-all duration-200 ${
+      className={`fixed inset-x-0 top-0 z-40 border-b border-band-border/80 bg-band/95 pt-[env(safe-area-inset-top)] text-band-ink backdrop-blur-md transition-all duration-200 ${
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
       }`}
     >
@@ -134,11 +219,11 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
           className="inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold text-band-ink"
         >
           <BrandMark className="size-7 text-accent" />
-          <span className="type-display hidden sm:inline">Mod Sahil</span>
+          <span className="type-display">Mod Sahil</span>
         </a>
         <nav
           aria-label="Section navigation"
-          className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-x-auto sm:gap-2 md:flex-initial md:justify-center"
+          className="hidden min-w-0 items-center justify-center gap-1 md:flex lg:gap-2"
         >
           {NAV_ITEMS.map((item) => {
             const active = activeSection === item.id
@@ -148,7 +233,7 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
                 href={`#${item.id}`}
                 tabIndex={visible ? 0 : -1}
                 aria-current={active ? 'location' : undefined}
-                className={`shrink-0 whitespace-nowrap rounded-sm px-2 py-1.5 text-xs font-medium transition-colors sm:px-2.5 sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-sm px-2.5 py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? 'bg-band-2 text-accent'
                     : 'text-band-muted hover:text-band-ink'
@@ -159,14 +244,18 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
             )
           })}
         </nav>
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          tabIndex={visible ? 0 : -1}
-          className="hidden shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90 md:inline-flex"
-        >
-          Email Mod
-          <ArrowRight size={14} strokeWidth={ICON} aria-hidden="true" />
-        </a>
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            tabIndex={visible ? 0 : -1}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90 md:min-h-9"
+          >
+            <span className="sm:hidden">Email</span>
+            <span className="hidden sm:inline">Email Mod</span>
+            <ArrowRight size={14} strokeWidth={ICON} aria-hidden="true" />
+          </a>
+          <MobileMenu activeSection={activeSection} tabIndex={visible ? 0 : -1} />
+        </div>
       </div>
     </div>
   )
@@ -239,8 +328,8 @@ function Terminal() {
   return (
     <div className="w-full min-w-0 max-w-full">
       <div className="w-full overflow-hidden rounded-lg border border-band-border bg-band-2 shadow-[0_24px_60px_-24px_color-mix(in_oklch,var(--band)_90%,transparent)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-band-border px-3 py-2.5 sm:px-4">
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-hidden="true">
+        <div className="flex items-center justify-between gap-2 border-b border-band-border px-2.5 py-2 sm:px-4 sm:py-2.5">
+          <div className="hidden shrink-0 items-center gap-2 sm:flex" aria-hidden="true">
             <span className="size-2 rounded-full bg-band-border" />
             <span className="size-2 rounded-full bg-band-border" />
             <span className="size-2 rounded-full bg-band-border" />
@@ -248,7 +337,7 @@ function Terminal() {
           <div
             role="tablist"
             aria-label="Backend terminal examples"
-            className="flex min-w-0 flex-wrap items-center gap-1"
+            className="grid w-full grid-cols-3 gap-1 sm:flex sm:w-auto sm:items-center"
           >
             {TERMINAL_TABS.map((tab) => {
               const selected = tab.id === activeTab.id
@@ -261,7 +350,7 @@ function Terminal() {
                   aria-selected={selected}
                   aria-controls={`term-panel-${tab.id}`}
                   onClick={() => setActiveId(tab.id)}
-                  className={`rounded-sm px-2 py-0.5 font-mono text-[0.7rem] transition-colors ${
+                  className={`flex min-h-9 items-center justify-center rounded-sm px-2 font-mono text-[0.72rem] transition-colors sm:min-h-7 sm:px-2.5 sm:text-[0.7rem] ${
                     selected
                       ? 'bg-band text-accent'
                       : 'text-band-muted hover:text-band-ink'
@@ -336,9 +425,9 @@ function ProfileLinkBar() {
   )
 }
 
-function Hero() {
+function Hero({ activeSection }: { activeSection: string }) {
   return (
-    <header className="relative overflow-hidden bg-band text-band-ink">
+    <header className="relative overflow-hidden bg-band pt-[env(safe-area-inset-top)] text-band-ink">
       {/* light behind the name, from the accent token */}
       <div
         aria-hidden="true"
@@ -348,16 +437,19 @@ function Hero() {
             'radial-gradient(closest-side, color-mix(in oklch, var(--accent) 45%, transparent), transparent)',
         }}
       />
-      <div className="relative mx-auto w-full max-w-content px-gutter pb-16 pt-6 sm:pb-24 sm:pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="relative mx-auto w-full max-w-content px-gutter pb-12 pt-4 sm:pb-24 sm:pt-8">
+        <div className="flex items-center justify-between gap-4">
           <a
             href="#"
-            className="inline-flex items-center gap-3 transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 items-center gap-3 transition-opacity hover:opacity-90"
           >
             <BrandMark className="size-9 text-accent" />
             <span className="type-display text-base">Mod Sahil</span>
           </a>
-          <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-band-muted">
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-x-6 text-sm text-band-muted md:flex"
+          >
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
@@ -368,24 +460,25 @@ function Hero() {
               </a>
             ))}
           </nav>
+          <MobileMenu activeSection={activeSection} />
         </div>
 
-        <div className="mt-12 grid grid-cols-1 items-center gap-10 sm:mt-20 sm:gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="mt-8 grid grid-cols-1 items-center gap-8 sm:mt-16 sm:gap-12 lg:mt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <div className="min-w-0 lg:py-6">
-            <p className="font-label text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-band-muted">
+            <p className="font-label text-[0.75rem] font-medium uppercase tracking-[0.14em] text-band-muted sm:text-[0.8125rem]">
               Python back-end developer · B.Com
             </p>
-            <h1 className="type-display mt-4 text-[var(--hero-mobile)] leading-[var(--heading-line)] sm:text-[var(--hero-size)]">
+            <h1 className="type-display mt-3 text-[var(--hero-mobile)] leading-[var(--heading-line)] sm:mt-4 sm:text-[var(--hero-size)]">
               Mod Sahil
             </h1>
-            <p className="mt-5 max-w-lg font-display text-[1.25rem] font-medium leading-[1.3] tracking-tight text-band-ink sm:text-[1.4rem]">
+            <p className="mt-4 max-w-lg font-display text-[1.15rem] font-medium leading-[1.3] tracking-tight text-band-ink sm:mt-5 sm:text-[1.4rem]">
               Django and FastAPI services that keep the figures straight.
             </p>
-            <p className="mt-5 max-w-lg text-base text-band-muted sm:text-lg">
+            <p className="mt-4 max-w-lg text-[0.95rem] text-band-muted sm:mt-5 sm:text-lg">
               I build the part behind the screen — models, queues, containers — for products that
               count things: budgets, orders, enrolments. One year shipping it in production.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#projects"
                 className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
@@ -444,7 +537,7 @@ function StackChips({
               <button
                 type="button"
                 onClick={() => onSelectTool(isActive ? 'All' : t)}
-                className={`rounded-sm px-2 py-1 font-mono text-[0.75rem] leading-none transition-colors ${
+                className={`inline-flex min-h-9 items-center rounded-sm px-2.5 py-1 font-mono text-[0.75rem] leading-none transition-colors sm:min-h-0 sm:px-2 ${
                   isActive
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-secondary text-secondary-foreground hover:bg-primary/10'
@@ -526,7 +619,11 @@ function ProjectDetailDialog({
 }) {
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-border bg-card p-5 text-card-foreground sm:max-w-2xl sm:p-6">
+      <DialogContent className="inset-x-0 bottom-0 top-auto max-h-[88dvh] max-w-none translate-x-0 translate-y-0 grid-cols-1 overflow-y-auto rounded-t-2xl rounded-b-none border-border bg-card px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground [&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3 [&_[data-slot=dialog-close]]:flex [&_[data-slot=dialog-close]]:size-10 [&_[data-slot=dialog-close]]:items-center [&_[data-slot=dialog-close]]:justify-center sm:inset-auto sm:top-[50%] sm:left-[50%] sm:max-h-[90dvh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:p-6">
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-1 h-1 w-10 rounded-full bg-border sm:hidden"
+        />
         {project && (
           <>
             <DialogHeader className="min-w-0 text-left">
@@ -578,15 +675,15 @@ function ProjectDetailDialog({
                 </pre>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+              <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <StackChips tools={project.stack} />
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                   {project.repo && (
                     <a
                       href={project.repo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium hover:bg-secondary"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium hover:bg-secondary sm:min-h-10 sm:w-auto"
                     >
                       <GitBranch size={15} strokeWidth={ICON} aria-hidden="true" />
                       View code
@@ -594,7 +691,7 @@ function ProjectDetailDialog({
                   )}
                   <a
                     href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Walkthrough: ${project.title}`)}`}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 sm:min-h-10 sm:w-auto"
                   >
                     Ask for a walkthrough
                     <ArrowRight size={15} strokeWidth={ICON} aria-hidden="true" />
@@ -646,8 +743,12 @@ function Projects({
           </p>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by stack">
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+          <div
+            className="no-scrollbar -mx-gutter flex flex-nowrap items-center gap-2 overflow-x-auto px-gutter pb-1 sm:mx-0 sm:flex-wrap sm:gap-1.5 sm:overflow-visible sm:px-0 sm:pb-0"
+            role="group"
+            aria-label="Filter projects by stack"
+          >
             {filterButtons.map((tool) => {
               const active = selectedTool === tool
               return (
@@ -656,7 +757,7 @@ function Projects({
                   type="button"
                   onClick={() => onSelectTool(tool)}
                   aria-pressed={active}
-                  className={`rounded-sm px-2.5 py-1.5 font-mono text-xs transition-colors ${
+                  className={`inline-flex min-h-10 shrink-0 items-center rounded-sm px-3 font-mono text-xs transition-colors sm:min-h-8 sm:px-2.5 ${
                     active
                       ? 'bg-primary text-primary-foreground'
                       : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary'
@@ -670,7 +771,7 @@ function Projects({
               <button
                 type="button"
                 onClick={() => onSelectTool('All')}
-                className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-primary"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1 px-1 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-primary sm:ml-1 sm:min-h-8"
               >
                 <X size={13} strokeWidth={ICON} aria-hidden="true" />
                 Reset
@@ -680,7 +781,7 @@ function Projects({
           <p className="text-[0.8125rem] text-muted-foreground">
             {isFiltered
               ? `Showing ${filtered.length} of ${projects.length} builds using ${selectedTool}`
-              : 'Select any build to inspect its architecture — public repo links coming soon.'}
+              : 'Tap any build to inspect its architecture — public repo links coming soon.'}
           </p>
         </div>
 
@@ -884,7 +985,7 @@ function Certificates() {
                     .map((c) => (
                       <li
                         key={c.id}
-                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border/70 py-3.5"
+                        className="flex flex-col items-start gap-1.5 border-b border-border/70 py-3.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4 sm:gap-y-1"
                       >
                         <span className="font-medium">{c.name}</span>
                         <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -1012,7 +1113,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
                     return (
                       <span
                         key={t}
-                        className="rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-xs"
+                        className="inline-flex min-h-10 items-center rounded-sm border border-border bg-card px-3 font-mono text-xs sm:min-h-0 sm:px-2.5 sm:py-1"
                       >
                         {t}
                       </span>
@@ -1023,7 +1124,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
                       key={t}
                       type="button"
                       onClick={() => handleToolClick(t)}
-                      className="rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-xs transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                      className="inline-flex min-h-10 items-center rounded-sm border border-border bg-card px-3 font-mono text-xs transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground sm:min-h-0 sm:px-2.5 sm:py-1"
                     >
                       {t}
                     </button>
@@ -1042,17 +1143,17 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
 
 function Contact() {
   return (
-    <footer id="contact" aria-labelledby="contact-heading" className="scroll-mt-16 bg-band text-band-ink">
+    <footer id="contact" aria-labelledby="contact-heading" className="scroll-mt-16 bg-band pb-[env(safe-area-inset-bottom)] text-band-ink">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="min-w-0">
             <p className="font-label text-xs uppercase tracking-[0.14em] text-band-muted">
               Open to back-end roles
             </p>
-            <h2 id="contact-heading" className="mt-5 max-w-2xl text-[clamp(1.9rem,4.4vw,3.5rem)]">
+            <h2 id="contact-heading" className="mt-4 max-w-2xl text-[clamp(1.75rem,4.4vw,3.5rem)] sm:mt-5">
               Send the spec. I will tell you how I would build it.
             </h2>
-            <p className="mt-5 max-w-md text-band-muted">
+            <p className="mt-4 max-w-md text-band-muted sm:mt-5">
               Fastest route is email — a short note about the role or the project is enough.
             </p>
             <ProfileLinkBar />
@@ -1060,7 +1161,7 @@ function Contact() {
           <div className="flex flex-col gap-3 sm:flex-row lg:self-end">
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent"
+              className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
             >
               Email Mod
               <ArrowRight
@@ -1130,7 +1231,7 @@ export default function Home() {
         Skip to content
       </a>
       <StickyNav activeSection={activeSection} visible={stickyVisible} />
-      <Hero />
+      <Hero activeSection={activeSection} />
       <main id="main-content">
         <Projects selectedTool={selectedTool} onSelectTool={setSelectedTool} />
         <Certificates />
