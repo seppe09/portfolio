@@ -910,6 +910,8 @@ function Projects({
   onSelectTool: (tool: string) => void
 }) {
   const [inspected, setInspected] = useState<Project | null>(null)
+  const filterButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const didMountFilterRef = useRef(false)
 
   const filterButtons = useMemo(() => {
     const base = [...PROJECT_FILTERS] as string[]
@@ -917,6 +919,18 @@ function Projects({
       base.push(selectedTool)
     }
     return base
+  }, [selectedTool])
+
+  useEffect(() => {
+    if (!didMountFilterRef.current) {
+      didMountFilterRef.current = true
+      return
+    }
+    filterButtonRefs.current[selectedTool]?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    })
   }, [selectedTool])
 
   const filtered = useMemo(
@@ -952,45 +966,56 @@ function Projects({
           viewport={viewport}
           className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4"
         >
-          <div
-            className="no-scrollbar -mx-gutter flex flex-nowrap items-center gap-2 overflow-x-auto px-gutter pb-1 sm:mx-0 sm:flex-wrap sm:gap-1.5 sm:overflow-visible sm:px-0 sm:pb-0"
-            role="group"
-            aria-label="Filter projects by stack"
-          >
-            {filterButtons.map((tool) => {
-              const active = selectedTool === tool
-              return (
-                <button
-                  key={tool}
-                  type="button"
-                  onClick={() => onSelectTool(tool)}
-                  aria-pressed={active}
-                  className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-3.5 font-mono text-xs transition-all duration-200 sm:min-h-8 sm:px-3 ${
-                    active
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary'
-                  }`}
-                >
-                  {tool}
-                </button>
-              )
-            })}
+          <div className="relative -mx-gutter sm:mx-0">
+            <div
+              className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pl-gutter pr-12 pb-1 sm:flex-wrap sm:gap-1.5 sm:overflow-visible sm:px-0 sm:pb-0"
+              role="group"
+              aria-label="Filter projects by stack"
+            >
+              {filterButtons.map((tool) => {
+                const active = selectedTool === tool
+                return (
+                  <button
+                    key={tool}
+                    ref={(el) => {
+                      filterButtonRefs.current[tool] = el
+                    }}
+                    type="button"
+                    onClick={() => onSelectTool(tool)}
+                    aria-pressed={active}
+                    className={`inline-flex min-h-9 shrink-0 items-center rounded-full px-3.5 font-mono text-xs transition-colors duration-200 sm:min-h-8 sm:px-3 ${
+                      active
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary'
+                    }`}
+                  >
+                    {tool}
+                  </button>
+                )
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background via-background/80 to-transparent sm:hidden"
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[0.8125rem] text-muted-foreground sm:justify-end sm:gap-3">
+            <p>
+              {isFiltered
+                ? `Showing ${filtered.length} of ${projects.length} builds using ${selectedTool}`
+                : 'Tap any build to inspect its architecture — public repo links coming soon.'}
+            </p>
             {isFiltered && (
               <button
                 type="button"
                 onClick={() => onSelectTool('All')}
-                className="inline-flex min-h-10 shrink-0 items-center gap-1 px-1 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-primary sm:ml-1 sm:min-h-8"
+                className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-border bg-card px-2.5 text-xs font-medium text-primary transition-colors hover:border-primary/40 hover:bg-secondary sm:min-h-7"
               >
-                <X size={13} strokeWidth={ICON} aria-hidden="true" />
+                <X size={12} strokeWidth={ICON} aria-hidden="true" />
                 Reset
               </button>
             )}
           </div>
-          <p className="text-[0.8125rem] text-muted-foreground">
-            {isFiltered
-              ? `Showing ${filtered.length} of ${projects.length} builds using ${selectedTool}`
-              : 'Tap any build to inspect its architecture — public repo links coming soon.'}
-          </p>
         </motion.div>
 
         {isFiltered ? (
