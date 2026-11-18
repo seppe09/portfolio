@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { BrandMark } from '@/components/Brand'
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -789,24 +790,44 @@ function ProjectDetailDialog({
 }) {
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="inset-x-0 bottom-0 top-auto max-h-[88dvh] max-w-none translate-x-0 translate-y-0 grid-cols-1 overflow-y-auto rounded-t-2xl rounded-b-none border-border bg-card px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground [&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3 [&_[data-slot=dialog-close]]:flex [&_[data-slot=dialog-close]]:size-10 [&_[data-slot=dialog-close]]:items-center [&_[data-slot=dialog-close]]:justify-center sm:inset-auto sm:top-[50%] sm:left-[50%] sm:max-h-[90dvh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:p-6">
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-1 h-1 w-10 rounded-full bg-border sm:hidden"
-        />
+      <DialogContent
+        showCloseButton={false}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="inset-x-0 bottom-0 top-auto flex max-h-[88dvh] max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none border-border bg-card p-0 text-card-foreground sm:inset-auto sm:top-[50%] sm:left-[50%] sm:max-h-[90dvh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-xl"
+      >
         {project && (
           <>
-            <DialogHeader className="min-w-0 text-left">
-              <p className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                {project.kind}
-              </p>
-              <DialogTitle className="type-display text-2xl">{project.title}</DialogTitle>
-              <DialogDescription className="pt-1 text-base text-muted-foreground">
+            <div className="shrink-0 border-b border-border bg-card px-5 pt-3 pb-3.5 sm:px-6 sm:pt-5 sm:pb-4">
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-3 h-1 w-10 rounded-full bg-border sm:hidden"
+              />
+              <div className="flex items-start justify-between gap-3">
+                <DialogHeader className="min-w-0 gap-1 text-left">
+                  <p className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                    {project.kind}
+                  </p>
+                  <DialogTitle className="type-display text-xl sm:text-2xl">
+                    {project.title}
+                  </DialogTitle>
+                </DialogHeader>
+                <DialogClose asChild>
+                  <button
+                    type="button"
+                    aria-label="Close architecture details"
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:border-primary/30 hover:bg-secondary hover:text-foreground focus-visible:outline-ring"
+                  >
+                    <X size={18} strokeWidth={ICON} aria-hidden="true" />
+                  </button>
+                </DialogClose>
+              </div>
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-5">
+              <DialogDescription className="text-left text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
                 {project.summary}
               </DialogDescription>
-            </DialogHeader>
 
-            <div className="min-w-0 space-y-5 pt-2">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="min-w-0 rounded-md bg-secondary/70 p-4">
                   <p className="font-label text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -836,11 +857,14 @@ function ProjectDetailDialog({
                 </ul>
               </div>
 
-              <div className="w-full min-w-0 overflow-hidden rounded-md border border-band-border bg-band text-band-ink">
-                <div className="border-b border-band-border px-3.5 py-2 font-mono text-[0.7rem] text-band-muted">
-                  {project.details.snippetLabel}
+              <div className="w-full min-w-0 overflow-hidden rounded-lg border border-band-border bg-band text-band-ink">
+                <div className="flex items-center justify-between gap-2 border-b border-band-border px-3.5 py-2 font-mono text-[0.7rem] text-band-muted">
+                  <span className="truncate">{project.details.snippetLabel}</span>
+                  <span className="shrink-0 text-[0.65rem] text-band-muted/75 sm:hidden">
+                    scroll ↔
+                  </span>
                 </div>
-                <pre className="w-full max-w-full overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-band-ink">
+                <pre className="w-full max-w-full overflow-x-auto p-3.5 font-mono text-[0.7rem] leading-relaxed text-band-ink sm:text-xs">
                   <code>{project.details.snippet}</code>
                 </pre>
               </div>
