@@ -169,40 +169,127 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
 
 /* ---------- first screen ---------- */
 
+type TerminalLine = {
+  text: string
+  tone?: 'muted' | 'ink' | 'accent'
+}
+
+type TerminalTab = {
+  id: string
+  label: string
+  lines: TerminalLine[]
+}
+
+const TERMINAL_TABS: TerminalTab[] = [
+  {
+    id: 'orders',
+    label: 'api.orders',
+    lines: [
+      { text: '$ docker compose up -d', tone: 'muted' },
+      { text: '[+] api     running  :8000', tone: 'ink' },
+      { text: '[+] worker  running', tone: 'ink' },
+      { text: '[+] redis   running  :6379', tone: 'ink' },
+      { text: '' },
+      { text: 'GET /api/orders/ 200  31ms', tone: 'muted' },
+      { text: 'GET /api/budget/2025/ 200  18ms', tone: 'muted' },
+      { text: 'POST /api/checkout/ 202  9ms  → task 8f2c queued', tone: 'accent' },
+      { text: '[worker] task 8f2c done — invoice.pdf  1.4s', tone: 'accent' },
+    ],
+  },
+  {
+    id: 'budget',
+    label: 'budget.sql',
+    lines: [
+      { text: '$ psql ledger -c "EXPLAIN ANALYZE ..."', tone: 'muted' },
+      { text: 'SELECT c.name, SUM(t.amount) AS spent', tone: 'ink' },
+      { text: 'FROM ledger_transaction t', tone: 'ink' },
+      { text: 'JOIN ledger_category c ON c.id = t.category_id', tone: 'ink' },
+      { text: "WHERE t.account_id = 42 AND t.month = '2025-04'", tone: 'ink' },
+      { text: 'GROUP BY c.name ORDER BY spent DESC;', tone: 'ink' },
+      { text: '' },
+      { text: '-> Index Scan using idx_ledger_acct_month', tone: 'accent' },
+      { text: 'Execution Time: 1.84 ms  (1 query, 0 Python loops)', tone: 'accent' },
+    ],
+  },
+  {
+    id: 'rag',
+    label: 'rag.worker',
+    lines: [
+      { text: '$ uvicorn rag.app:api --port 8001', tone: 'muted' },
+      { text: '[+] fastapi ready  /api/documents/ingest', tone: 'ink' },
+      { text: '[+] celery  ready  queue=embeddings', tone: 'ink' },
+      { text: '' },
+      { text: 'POST /api/documents/ingest 202  11ms  → job 9a1e', tone: 'muted' },
+      { text: '[worker] chunked 42 passages → vectors persisted', tone: 'ink' },
+      { text: 'POST /api/query 200  186ms', tone: 'accent' },
+      { text: '[rag] retrieved top-4 passages · grounded reply sent', tone: 'accent' },
+    ],
+  },
+]
+
 function Terminal() {
+  const [activeId, setActiveId] = useState<string>(TERMINAL_TABS[0].id)
+  const activeTab = TERMINAL_TABS.find((t) => t.id === activeId) ?? TERMINAL_TABS[0]
+
   return (
     <div className="w-full">
       <div className="overflow-hidden rounded-lg border border-band-border bg-band-2 shadow-[0_24px_60px_-24px_color-mix(in_oklch,var(--band)_90%,transparent)]">
-        <div className="flex items-center gap-2 border-b border-band-border px-4 py-2.5">
-          <span className="size-2 rounded-full bg-band-border" />
-          <span className="size-2 rounded-full bg-band-border" />
-          <span className="size-2 rounded-full bg-band-border" />
-          <span className="ml-2 font-mono text-[0.7rem] text-band-muted">api.orders</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-band-border px-4 py-2.5">
+          <div className="flex items-center gap-2" aria-hidden="true">
+            <span className="size-2 rounded-full bg-band-border" />
+            <span className="size-2 rounded-full bg-band-border" />
+            <span className="size-2 rounded-full bg-band-border" />
+          </div>
+          <div role="tablist" aria-label="Backend terminal examples" className="flex items-center gap-1">
+            {TERMINAL_TABS.map((tab) => {
+              const selected = tab.id === activeTab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`term-tab-${tab.id}`}
+                  aria-selected={selected}
+                  aria-controls={`term-panel-${tab.id}`}
+                  onClick={() => setActiveId(tab.id)}
+                  className={`rounded-sm px-2 py-0.5 font-mono text-[0.7rem] transition-colors ${
+                    selected
+                      ? 'bg-band text-accent'
+                      : 'text-band-muted hover:text-band-ink'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
-        <pre className="overflow-x-auto px-4 py-4 font-mono text-[0.78rem] leading-relaxed text-band-muted sm:text-[0.86rem]">
+        <pre
+          id={`term-panel-${activeTab.id}`}
+          role="tabpanel"
+          aria-labelledby={`term-tab-${activeTab.id}`}
+          key={activeTab.id}
+          className="animate-terminal-in min-h-[15.5rem] overflow-x-auto px-4 py-4 font-mono text-[0.78rem] leading-relaxed text-band-muted sm:text-[0.86rem]"
+        >
           <code>
-            {`$ docker compose up -d
-`}
-            <span className="text-band-ink">{`[+] api     running  :8000`}</span>
-            {`
-`}
-            <span className="text-band-ink">{`[+] worker  running`}</span>
-            {`
-`}
-            <span className="text-band-ink">{`[+] redis   running  :6379`}</span>
-            {`
-
-`}
-            {`GET /api/orders/ 200  31ms
-GET /api/budget/2025/ 200  18ms
-`}
-            <span className="text-accent">{`POST /api/checkout/ 202  9ms  → task 8f2c queued`}</span>
-            {`
-`}
-            <span className="text-accent">{`[worker] task 8f2c done — invoice.pdf  1.4s`}</span>
-            {`
-$ `}
-            <span className="inline-block h-[0.9em] w-[0.5em] translate-y-[0.1em] animate-pulse bg-accent" />
+            {activeTab.lines.map((line, idx) => (
+              <span
+                key={idx}
+                className={
+                  line.tone === 'accent'
+                    ? 'block text-accent'
+                    : line.tone === 'ink'
+                      ? 'block text-band-ink'
+                      : 'block'
+                }
+              >
+                {line.text || '\u00A0'}
+              </span>
+            ))}
+            <span className="mt-1 inline-flex items-center">
+              {'$ '}
+              <span className="ml-1 inline-block h-[0.9em] w-[0.5em] animate-pulse bg-accent" />
+            </span>
           </code>
         </pre>
       </div>
@@ -254,10 +341,13 @@ function Hero() {
       />
       <div className="relative mx-auto w-full max-w-content px-gutter pb-16 pt-6 sm:pb-24 sm:pt-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <a
+            href="#"
+            className="inline-flex items-center gap-3 transition-opacity hover:opacity-90"
+          >
             <BrandMark className="size-9 text-accent" />
             <span className="type-display text-base">Mod Sahil</span>
-          </div>
+          </a>
           <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-band-muted">
             {NAV_ITEMS.map((item) => (
               <a
@@ -289,10 +379,15 @@ function Hero() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#projects"
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
+                className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
               >
                 See the projects
-                <ArrowRight size={16} strokeWidth={ICON} aria-hidden="true" />
+                <ArrowRight
+                  size={16}
+                  strokeWidth={ICON}
+                  aria-hidden="true"
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
               </a>
               <a
                 href="#contact"
@@ -599,7 +694,7 @@ function Projects({
                 return (
                   <article
                     key={p.slug}
-                    className="flex flex-col rounded-lg border border-border bg-card p-6 transition-shadow duration-200 hover:shadow-raised"
+                    className="flex flex-col rounded-lg border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised"
                   >
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-muted-foreground">
@@ -650,24 +745,28 @@ function Projects({
                   <ProjectActions project={leadProject} onInspect={setInspected} />
                 </div>
               </div>
-              <div className="rounded-md bg-band p-5 text-band-muted lg:w-64">
-                <p className="font-label text-[0.68rem] uppercase tracking-[0.14em]">
-                  Aggregated in SQL
+              <div className="rounded-md border border-band-border bg-band p-5 text-band-muted lg:w-80">
+                <div className="flex items-center justify-between gap-3 border-b border-band-border pb-2.5">
+                  <p className="font-label text-[0.68rem] uppercase tracking-[0.14em]">
+                    Aggregated in SQL
+                  </p>
+                  <span className="font-mono text-[0.68rem] text-accent">1 query</span>
+                </div>
+                <pre className="mt-3.5 overflow-x-auto font-mono text-[0.74rem] leading-relaxed text-band-ink">
+                  <code>
+                    <span className="text-accent">SELECT</span> c.name,{'\n'}
+                    {'       '}
+                    <span className="text-accent">SUM</span>(t.amount) AS total{'\n'}
+                    <span className="text-accent">FROM</span> ledger_tx t{'\n'}
+                    <span className="text-accent">JOIN</span> category c{'\n'}
+                    {'  '}ON c.id = t.category_id{'\n'}
+                    <span className="text-accent">WHERE</span> t.month = &apos;2025-04&apos;{'\n'}
+                    <span className="text-accent">GROUP BY</span> c.name;
+                  </code>
+                </pre>
+                <p className="mt-3 border-t border-band-border/70 pt-2.5 font-mono text-[0.68rem] text-band-muted">
+                  PostgreSQL · indexed per account &amp; month
                 </p>
-                <dl className="mt-4 space-y-3 font-mono text-xs">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt>month</dt>
-                    <dd className="text-band-ink">2025-04</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt>rows</dt>
-                    <dd className="text-band-ink">1 query</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt>budget</dt>
-                    <dd className="text-accent">tracked</dd>
-                  </div>
-                </dl>
               </div>
             </article>
 
@@ -675,7 +774,7 @@ function Projects({
               {asideProjects.map((p, i) => (
                 <article
                   key={p.slug}
-                  className="flex flex-col rounded-lg border border-border bg-card p-6 transition-shadow duration-200 hover:shadow-raised"
+                  className="flex flex-col rounded-lg border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised"
                 >
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-xs text-muted-foreground">
@@ -935,10 +1034,15 @@ function Contact() {
           <div className="flex flex-col gap-3 sm:flex-row lg:self-end">
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent"
+              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent"
             >
               Email Mod
-              <ArrowRight size={18} strokeWidth={ICON} aria-hidden="true" />
+              <ArrowRight
+                size={18}
+                strokeWidth={ICON}
+                aria-hidden="true"
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
+              />
             </a>
             <CopyEmailButton />
           </div>
