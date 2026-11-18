@@ -708,9 +708,9 @@ function StackChips({
               <button
                 type="button"
                 onClick={() => onSelectTool(isActive ? 'All' : t)}
-                className={`inline-flex min-h-9 items-center rounded-sm px-2.5 py-1 font-mono text-[0.75rem] leading-none transition-colors sm:min-h-0 sm:px-2 ${
+                className={`inline-flex min-h-8 items-center rounded-full px-3 py-1 font-mono text-[0.75rem] leading-none transition-colors sm:min-h-7 sm:px-2.5 ${
                   isActive
-                    ? 'bg-primary text-primary-foreground'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'bg-secondary text-secondary-foreground hover:bg-primary/10'
                 }`}
               >
@@ -722,7 +722,7 @@ function StackChips({
         return (
           <li
             key={t}
-            className="rounded-sm bg-secondary px-2 py-1 font-mono text-[0.75rem] leading-none text-secondary-foreground"
+            className="inline-flex min-h-7 items-center rounded-full bg-secondary px-2.5 py-1 font-mono text-[0.75rem] leading-none text-secondary-foreground"
           >
             {t}
           </li>
@@ -1417,7 +1417,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
                     return (
                       <span
                         key={t}
-                        className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 font-mono text-xs sm:min-h-0 sm:px-2.5 sm:py-1"
+                        className="inline-flex min-h-8 items-center rounded-full border border-border bg-card px-3 py-1 font-mono text-xs leading-none sm:min-h-7 sm:px-2.5"
                       >
                         {t}
                       </span>
@@ -1428,7 +1428,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
                       key={t}
                       type="button"
                       onClick={() => handleToolClick(t)}
-                      className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 font-mono text-xs transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-sm sm:min-h-0 sm:px-2.5 sm:py-1"
+                      className="inline-flex min-h-8 items-center rounded-full border border-border bg-card px-3 py-1 font-mono text-xs leading-none transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-sm sm:min-h-7 sm:px-2.5"
                     >
                       {t}
                     </button>
