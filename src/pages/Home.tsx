@@ -154,8 +154,17 @@ function MobileMenu({
   activeSection: string
   tabIndex?: number
 }) {
+  const [open, setOpen] = useState(false)
+  const pendingSectionRef = useRef<string | null>(null)
+
+  function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    e.preventDefault()
+    pendingSectionRef.current = id
+    setOpen(false)
+  }
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <button
           type="button"
@@ -168,38 +177,58 @@ function MobileMenu({
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="w-[min(86vw,21rem)] border-band-border bg-band p-0 text-band-ink [&_[data-slot=sheet-close]]:top-4 [&_[data-slot=sheet-close]]:right-4 [&_[data-slot=sheet-close]]:flex [&_[data-slot=sheet-close]]:size-10 [&_[data-slot=sheet-close]]:items-center [&_[data-slot=sheet-close]]:justify-center [&_[data-slot=sheet-close]]:rounded-md [&_[data-slot=sheet-close]]:text-band-ink"
+        showCloseButton={false}
+        onCloseAutoFocus={(e) => {
+          const targetId = pendingSectionRef.current
+          if (!targetId) return
+          e.preventDefault()
+          pendingSectionRef.current = null
+          window.requestAnimationFrame(() => {
+            document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            window.history.replaceState(null, '', `#${targetId}`)
+          })
+        }}
+        className="w-[min(86vw,21rem)] gap-0 border-band-border bg-band p-0 text-band-ink"
       >
-        <SheetHeader className="border-b border-band-border px-5 py-4 text-left">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="size-8 text-accent" />
-            <div>
+        <SheetHeader className="flex-row items-center justify-between gap-3 border-b border-band-border px-5 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] text-left">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <BrandMark className="size-8 shrink-0 text-accent" />
+            <div className="min-w-0">
               <SheetTitle className="type-display text-base text-band-ink">Mod Sahil</SheetTitle>
               <SheetDescription className="font-mono text-[0.7rem] text-band-muted">
                 Python back-end · B.Com
               </SheetDescription>
             </div>
           </div>
+          <SheetClose asChild>
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-band-border/70 text-band-ink transition-colors hover:border-band-ink hover:bg-band-2 focus-visible:outline-accent"
+            >
+              <X size={18} strokeWidth={ICON} aria-hidden="true" />
+            </button>
+          </SheetClose>
         </SheetHeader>
 
-        <nav aria-label="Mobile navigation" className="flex flex-1 flex-col gap-1 px-4 py-4">
+        <nav aria-label="Mobile navigation" className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
           {NAV_ITEMS.map((item) => {
             const active = activeSection === item.id
             return (
-              <SheetClose asChild key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  aria-current={active ? 'location' : undefined}
-                  className={`flex min-h-12 items-center justify-between rounded-md px-3.5 text-base font-medium transition-colors ${
-                    active
-                      ? 'bg-band-2 text-accent'
-                      : 'text-band-ink hover:bg-band-2/60'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {active && <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />}
-                </a>
-              </SheetClose>
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => handleNavClick(e, item.id)}
+                aria-current={active ? 'location' : undefined}
+                className={`flex min-h-12 w-full items-center justify-between rounded-md px-3.5 text-base font-medium transition-colors ${
+                  active
+                    ? 'bg-band-2 text-accent'
+                    : 'text-band-ink hover:bg-band-2/60'
+                }`}
+              >
+                <span>{item.label}</span>
+                {active && <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />}
+              </a>
             )
           })}
         </nav>
@@ -543,6 +572,7 @@ function Hero({ activeSection }: { activeSection: string }) {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden"
           >
             <MobileMenu activeSection={activeSection} />
           </motion.div>
@@ -873,7 +903,7 @@ function Projects({
   const isFiltered = selectedTool !== 'All'
 
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-16 bg-background">
+    <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))] bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <motion.div
           variants={fadeUp}
@@ -1139,7 +1169,7 @@ function Certificates() {
     <section
       id="certificates"
       aria-labelledby="certificates-heading"
-      className="scroll-mt-16 bg-secondary"
+      className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))] bg-secondary"
     >
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-20">
@@ -1216,7 +1246,7 @@ function Certificates() {
 
 function Work() {
   return (
-    <section id="work" aria-labelledby="work-heading" className="scroll-mt-16 bg-background">
+    <section id="work" aria-labelledby="work-heading" className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))] bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <motion.h2
           id="work-heading"
@@ -1299,7 +1329,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
   }
 
   return (
-    <section id="stack" aria-labelledby="stack-heading" className="scroll-mt-16 bg-secondary">
+    <section id="stack" aria-labelledby="stack-heading" className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))] bg-secondary">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <motion.div
           variants={fadeUp}
@@ -1368,7 +1398,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
 
 function Contact() {
   return (
-    <footer id="contact" aria-labelledby="contact-heading" className="relative scroll-mt-16 overflow-hidden bg-band pb-[env(safe-area-inset-bottom)] text-band-ink">
+    <footer id="contact" aria-labelledby="contact-heading" className="relative scroll-mt-[calc(4.25rem+env(safe-area-inset-top))] overflow-hidden bg-band pb-[env(safe-area-inset-bottom)] text-band-ink">
       {/* animated glow blobs */}
       <div
         aria-hidden="true"
