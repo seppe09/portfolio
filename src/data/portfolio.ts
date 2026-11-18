@@ -186,7 +186,9 @@ export type Certificate = {
   id: string
   name: string
   issuer: 'HackerRank' | 'Udemy'
-  year: string
+  kind: 'Skill certification' | 'Course certificate'
+  /** Completion year (e.g. '2025'), once supplied by the owner. */
+  year: string | null
   /** A verification link or a PDF path, when the owner has one. */
   href: string | null
 }
@@ -199,43 +201,93 @@ export const certificates: Certificate[] = [
     id: 'python',
     name: 'Python (Basic)',
     issuer: 'HackerRank',
-    year: 'Skill certification',
+    kind: 'Skill certification',
+    year: null,
     href: null,
   },
   {
     id: 'sql',
     name: 'SQL (Basic)',
     issuer: 'HackerRank',
-    year: 'Skill certification',
+    kind: 'Skill certification',
+    year: null,
     href: null,
   },
   {
     id: 'rest-api',
     name: 'Django REST Framework',
     issuer: 'Udemy',
-    year: 'Course certificate',
+    kind: 'Course certificate',
+    year: null,
     href: null,
   },
   {
     id: 'fastapi',
     name: 'FastAPI — modern Python services',
     issuer: 'Udemy',
-    year: 'Course certificate',
+    kind: 'Course certificate',
+    year: null,
     href: null,
   },
   {
     id: 'docker',
     name: 'Docker and containers',
     issuer: 'Udemy',
-    year: 'Course certificate',
+    kind: 'Course certificate',
+    year: null,
     href: null,
   },
   {
     id: 'celery',
     name: 'Celery and background task queues',
     issuer: 'Udemy',
-    year: 'Course certificate',
+    kind: 'Course certificate',
+    year: null,
     href: null,
+  },
+]
+
+export type WorkItem = {
+  period: string
+  /** Optional date range (e.g. '2024 – Present') to display alongside period. */
+  dates: string | null
+  role: string
+  summary: string
+  points: string[]
+  tools: string[]
+}
+
+export const work: WorkItem[] = [
+  {
+    period: '1 year',
+    dates: null,
+    role: 'Python developer — freelance',
+    summary:
+      'Building and maintaining back-end services for clients end to end: the schema, the endpoints, the containers they run in.',
+    points: [
+      'Wrote Django and FastAPI services against relational schemas I designed, including migrations that kept existing records intact.',
+      'Moved slow paths — invoice generation, email, report builds — onto Celery workers backed by Redis so requests returned immediately.',
+      'Packaged each service in Docker and deployed it to Linux hosts, with Git for version control and a repeatable deploy.',
+    ],
+    tools: ['Django', 'FastAPI', 'SQL', 'Celery', 'Redis', 'Docker', 'Linux'],
+  },
+]
+
+export type EducationItem = {
+  degree: string
+  focus: string
+  /** Optional institution name and graduation year. */
+  institution: string | null
+  year: string | null
+}
+
+export const education: EducationItem[] = [
+  {
+    degree: 'Bachelor of Commerce (B.Com)',
+    focus:
+      'Accounting, financial reporting, and business operations — the domain foundation behind the budget and ecommerce builds.',
+    institution: null,
+    year: null,
   },
 ]
 

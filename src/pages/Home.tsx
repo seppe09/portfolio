@@ -21,9 +21,11 @@ import {
 import {
   certificates,
   CONTACT_EMAIL,
+  education,
   PROFILE_LINKS,
   projects,
   stack,
+  work,
   type Project,
 } from '@/data/portfolio'
 
@@ -625,10 +627,12 @@ function Projects({
   const isFiltered = selectedTool !== 'All'
 
   return (
-    <section id="projects" className="scroll-mt-16 bg-background">
+    <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-16 bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-          <h2 className="text-[clamp(1.9rem,3.6vw,3rem)]">Six builds, two of them about money.</h2>
+          <h2 id="projects-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
+            Six builds, two of them about money.
+          </h2>
           <p className="max-w-sm text-sm text-muted-foreground">
             The first two came out of the commerce degree: a budget tracker and a storefront. The
             rest are the services around them.
@@ -840,11 +844,17 @@ function Projects({
 function Certificates() {
   const issuers = ['HackerRank', 'Udemy'] as const
   return (
-    <section id="certificates" className="scroll-mt-16 bg-secondary">
+    <section
+      id="certificates"
+      aria-labelledby="certificates-heading"
+      className="scroll-mt-16 bg-secondary"
+    >
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-20">
           <div>
-            <h2 className="text-[clamp(1.9rem,3.6vw,3rem)]">Certificates</h2>
+            <h2 id="certificates-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
+              Certificates
+            </h2>
             <p className="mt-4 text-sm text-muted-foreground">
               Two on HackerRank for the languages the work is written in, the rest on Udemy for the
               frameworks and the queue. Verification links are being added — until then, ask and I
@@ -871,7 +881,7 @@ function Certificates() {
                       >
                         <span className="font-medium">{c.name}</span>
                         <span className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <span>{c.year}</span>
+                          <span>{c.year ? `${c.kind} · ${c.year}` : c.kind}</span>
                           {c.href ? (
                             <a
                               href={c.href}
@@ -900,26 +910,13 @@ function Certificates() {
 
 /* ---------- work ---------- */
 
-const work = [
-  {
-    period: '1 year',
-    role: 'Python developer — freelance',
-    summary:
-      'Building and maintaining back-end services for clients end to end: the schema, the endpoints, the containers they run in.',
-    points: [
-      'Wrote Django and FastAPI services against relational schemas I designed, including migrations that kept existing records intact.',
-      'Moved slow paths — invoice generation, email, report builds — onto Celery workers backed by Redis so requests returned immediately.',
-      'Packaged each service in Docker and deployed it to Linux hosts, with Git for version control and a repeatable deploy.',
-    ],
-    tools: ['Django', 'FastAPI', 'SQL', 'Celery', 'Redis', 'Docker', 'Linux'],
-  },
-]
-
 function Work() {
   return (
-    <section id="work" className="scroll-mt-16 bg-background">
+    <section id="work" aria-labelledby="work-heading" className="scroll-mt-16 bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
-        <h2 className="text-[clamp(1.9rem,3.6vw,3rem)]">Work</h2>
+        <h2 id="work-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
+          Work
+        </h2>
         {work.map((w) => (
           <div
             key={w.role}
@@ -927,7 +924,7 @@ function Work() {
           >
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                {w.period}
+                {w.dates ? `${w.period} · ${w.dates}` : w.period}
               </p>
               <h3 className="mt-3 text-xl">{w.role}</h3>
             </div>
@@ -947,6 +944,26 @@ function Work() {
             </div>
           </div>
         ))}
+
+        {education.map((edu) => (
+          <div
+            key={edu.degree}
+            className="mt-10 grid gap-6 border-t border-border pt-8 lg:grid-cols-[minmax(0,16rem)_1fr] lg:gap-16"
+          >
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                {edu.year ? `Education · ${edu.year}` : 'Education'}
+              </p>
+              <h3 className="mt-3 text-xl">{edu.degree}</h3>
+              {edu.institution && (
+                <p className="mt-1 text-sm text-muted-foreground">{edu.institution}</p>
+              )}
+            </div>
+            <div>
+              <p className="max-w-prose text-muted-foreground">{edu.focus}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -961,10 +978,12 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
   }
 
   return (
-    <section id="stack" className="scroll-mt-16 bg-secondary">
+    <section id="stack" aria-labelledby="stack-heading" className="scroll-mt-16 bg-secondary">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-[clamp(1.9rem,3.6vw,3rem)]">The stack</h2>
+          <h2 id="stack-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
+            The stack
+          </h2>
           <p className="text-sm text-muted-foreground">
             Nine tools, grouped by the job they do. Select a tool to filter matching builds.
           </p>
@@ -1016,14 +1035,14 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
 
 function Contact() {
   return (
-    <section id="contact" className="scroll-mt-16 bg-band text-band-ink">
+    <footer id="contact" aria-labelledby="contact-heading" className="scroll-mt-16 bg-band text-band-ink">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <p className="font-label text-xs uppercase tracking-[0.14em] text-band-muted">
               Open to back-end roles
             </p>
-            <h2 className="mt-5 max-w-2xl text-[clamp(1.9rem,4.4vw,3.5rem)]">
+            <h2 id="contact-heading" className="mt-5 max-w-2xl text-[clamp(1.9rem,4.4vw,3.5rem)]">
               Send the spec. I will tell you how I would build it.
             </h2>
             <p className="mt-5 max-w-md text-band-muted">
@@ -1055,7 +1074,7 @@ function Contact() {
           <span>Mod Sahil · Python back-end · B.Com</span>
         </div>
       </div>
-    </section>
+    </footer>
   )
 }
 
@@ -1097,15 +1116,21 @@ export default function Home() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <StickyNav activeSection={activeSection} visible={stickyVisible} />
-      <main>
-        <Hero />
+      <Hero />
+      <main id="main-content">
         <Projects selectedTool={selectedTool} onSelectTool={setSelectedTool} />
         <Certificates />
         <Work />
         <Stack onSelectTool={setSelectedTool} />
-        <Contact />
       </main>
+      <Contact />
     </>
   )
 }

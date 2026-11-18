@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <main className="grid min-h-dvh place-items-center bg-background px-gutter text-center">
       <div>
-        <BrandMark className="mx-auto size-10 text-primary" />
+        <BrandMark className="mx-auto size-10" />
         <p className="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
           404
         </p>
