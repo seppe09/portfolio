@@ -311,7 +311,7 @@ export const stack: StackGroup[] = [
   },
 ]
 
-export const CONTACT_EMAIL = 'modsahil.dev@gmail.com'
+export const CONTACT_EMAIL = 'modsahilprof0@gmail.com'
 
 /**
  * Optional recruiter links. Populate any URL (or '/resume.pdf' in public/)
