@@ -1328,7 +1328,7 @@ function Work() {
               <ul className="mt-6 space-y-3">
                 {w.points.map((p) => (
                   <li key={p} className="flex gap-3 text-sm">
-                    <span aria-hidden="true" className="mt-2.5 h-px w-4 shrink-0 bg-accent" />
+                    <span aria-hidden="true" className="mt-2.5 h-[1.5px] w-4 shrink-0 bg-accent-deep" />
                     <span>{p}</span>
                   </li>
                 ))}
