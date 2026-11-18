@@ -127,16 +127,19 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
       }`}
     >
-      <div className="mx-auto flex h-14 w-full max-w-content items-center justify-between gap-4 px-gutter">
+      <div className="mx-auto flex h-14 w-full max-w-content items-center justify-between gap-3 px-gutter">
         <a
           href="#"
           tabIndex={visible ? 0 : -1}
-          className="inline-flex items-center gap-2.5 text-sm font-semibold text-band-ink"
+          className="inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold text-band-ink"
         >
           <BrandMark className="size-7 text-accent" />
           <span className="type-display hidden sm:inline">Mod Sahil</span>
         </a>
-        <nav aria-label="Section navigation" className="flex items-center gap-1 overflow-x-auto sm:gap-2">
+        <nav
+          aria-label="Section navigation"
+          className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-x-auto sm:gap-2 md:flex-initial md:justify-center"
+        >
           {NAV_ITEMS.map((item) => {
             const active = activeSection === item.id
             return (
@@ -145,7 +148,7 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
                 href={`#${item.id}`}
                 tabIndex={visible ? 0 : -1}
                 aria-current={active ? 'location' : undefined}
-                className={`whitespace-nowrap rounded-sm px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-sm px-2 py-1.5 text-xs font-medium transition-colors sm:px-2.5 sm:text-sm ${
                   active
                     ? 'bg-band-2 text-accent'
                     : 'text-band-muted hover:text-band-ink'
@@ -234,15 +237,19 @@ function Terminal() {
   const activeTab = TERMINAL_TABS.find((t) => t.id === activeId) ?? TERMINAL_TABS[0]
 
   return (
-    <div className="w-full">
-      <div className="overflow-hidden rounded-lg border border-band-border bg-band-2 shadow-[0_24px_60px_-24px_color-mix(in_oklch,var(--band)_90%,transparent)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-band-border px-4 py-2.5">
-          <div className="flex items-center gap-2" aria-hidden="true">
+    <div className="w-full min-w-0 max-w-full">
+      <div className="w-full overflow-hidden rounded-lg border border-band-border bg-band-2 shadow-[0_24px_60px_-24px_color-mix(in_oklch,var(--band)_90%,transparent)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-band-border px-3 py-2.5 sm:px-4">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-hidden="true">
             <span className="size-2 rounded-full bg-band-border" />
             <span className="size-2 rounded-full bg-band-border" />
             <span className="size-2 rounded-full bg-band-border" />
           </div>
-          <div role="tablist" aria-label="Backend terminal examples" className="flex items-center gap-1">
+          <div
+            role="tablist"
+            aria-label="Backend terminal examples"
+            className="flex min-w-0 flex-wrap items-center gap-1"
+          >
             {TERMINAL_TABS.map((tab) => {
               const selected = tab.id === activeTab.id
               return (
@@ -271,7 +278,7 @@ function Terminal() {
           role="tabpanel"
           aria-labelledby={`term-tab-${activeTab.id}`}
           key={activeTab.id}
-          className="animate-terminal-in min-h-[15.5rem] overflow-x-auto px-4 py-4 font-mono text-[0.78rem] leading-relaxed text-band-muted sm:text-[0.86rem]"
+          className="animate-terminal-in min-h-[14.5rem] w-full max-w-full overflow-x-auto px-3 py-3.5 font-mono text-[0.72rem] leading-relaxed text-band-muted sm:min-h-[15.5rem] sm:px-4 sm:py-4 sm:text-[0.86rem]"
         >
           <code>
             {activeTab.lines.map((line, idx) => (
@@ -363,8 +370,8 @@ function Hero() {
           </nav>
         </div>
 
-        <div className="mt-14 grid items-center gap-12 sm:mt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <div className="lg:py-6">
+        <div className="mt-12 grid grid-cols-1 items-center gap-10 sm:mt-20 sm:gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="min-w-0 lg:py-6">
             <p className="font-label text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-band-muted">
               Python back-end developer · B.Com
             </p>
@@ -401,7 +408,7 @@ function Hero() {
             <ProfileLinkBar />
           </div>
 
-          <div className="lg:-mr-24 xl:-mr-40">
+          <div className="min-w-0 lg:-mr-24 xl:-mr-40">
             <Terminal />
           </div>
         </div>
@@ -519,10 +526,10 @@ function ProjectDetailDialog({
 }) {
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto border-border bg-card text-card-foreground sm:max-w-2xl">
+      <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-border bg-card p-5 text-card-foreground sm:max-w-2xl sm:p-6">
         {project && (
           <>
-            <DialogHeader className="text-left">
+            <DialogHeader className="min-w-0 text-left">
               <p className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
                 {project.kind}
               </p>
@@ -532,15 +539,15 @@ function ProjectDetailDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-5 pt-2">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-md bg-secondary/70 p-4">
+            <div className="min-w-0 space-y-5 pt-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0 rounded-md bg-secondary/70 p-4">
                   <p className="font-label text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     Problem
                   </p>
                   <p className="mt-2 text-sm text-foreground">{project.details.problem}</p>
                 </div>
-                <div className="rounded-md bg-secondary/70 p-4">
+                <div className="min-w-0 rounded-md bg-secondary/70 p-4">
                   <p className="font-label text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     Architecture
                   </p>
@@ -562,11 +569,11 @@ function ProjectDetailDialog({
                 </ul>
               </div>
 
-              <div className="overflow-hidden rounded-md border border-band-border bg-band text-band-ink">
+              <div className="w-full min-w-0 overflow-hidden rounded-md border border-band-border bg-band text-band-ink">
                 <div className="border-b border-band-border px-3.5 py-2 font-mono text-[0.7rem] text-band-muted">
                   {project.details.snippetLabel}
                 </div>
-                <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-band-ink">
+                <pre className="w-full max-w-full overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-band-ink">
                   <code>{project.details.snippet}</code>
                 </pre>
               </div>
@@ -692,13 +699,13 @@ function Projects({
               </button>
             </div>
           ) : (
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
               {filtered.map((p) => {
                 const index = projects.findIndex((item) => item.slug === p.slug) + 1
                 return (
                   <article
                     key={p.slug}
-                    className="flex flex-col rounded-lg border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised"
+                    className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised sm:p-6"
                   >
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-muted-foreground">
@@ -728,8 +735,8 @@ function Projects({
         ) : (
           <>
             {/* lead card — wide, board-like */}
-            <article className="mt-10 grid gap-8 rounded-lg bg-card p-6 shadow-raised sm:p-9 lg:grid-cols-[1fr_auto] lg:items-start lg:gap-14">
-              <div>
+            <article className="mt-10 grid grid-cols-1 gap-8 rounded-lg bg-card p-5 shadow-raised sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
+              <div className="min-w-0">
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">01</span>
                   <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -749,14 +756,14 @@ function Projects({
                   <ProjectActions project={leadProject} onInspect={setInspected} />
                 </div>
               </div>
-              <div className="rounded-md border border-band-border bg-band p-5 text-band-muted lg:w-80">
+              <div className="w-full min-w-0 overflow-hidden rounded-md border border-band-border bg-band p-4 text-band-muted sm:p-5 lg:w-80">
                 <div className="flex items-center justify-between gap-3 border-b border-band-border pb-2.5">
                   <p className="font-label text-[0.68rem] uppercase tracking-[0.14em]">
                     Aggregated in SQL
                   </p>
                   <span className="font-mono text-[0.68rem] text-accent">1 query</span>
                 </div>
-                <pre className="mt-3.5 overflow-x-auto font-mono text-[0.74rem] leading-relaxed text-band-ink">
+                <pre className="mt-3.5 w-full max-w-full overflow-x-auto font-mono text-[0.72rem] leading-relaxed text-band-ink sm:text-[0.74rem]">
                   <code>
                     <span className="text-accent">SELECT</span> c.name,{'\n'}
                     {'       '}
@@ -774,11 +781,11 @@ function Projects({
               </div>
             </article>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
               {asideProjects.map((p, i) => (
                 <article
                   key={p.slug}
-                  className="flex flex-col rounded-lg border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised"
+                  className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised sm:p-6"
                 >
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-xs text-muted-foreground">
@@ -805,8 +812,8 @@ function Projects({
             </div>
 
             {/* the sixth build closes the board on its own line, quieter than the two-up */}
-            <article className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-              <div>
+            <article className="mt-6 grid grid-cols-1 gap-6 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <div className="min-w-0">
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">06</span>
                   <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -850,8 +857,8 @@ function Certificates() {
       className="scroll-mt-16 bg-secondary"
     >
       <div className="mx-auto w-full max-w-content px-gutter py-section">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-20">
-          <div>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-20">
+          <div className="min-w-0">
             <h2 id="certificates-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
               Certificates
             </h2>
@@ -862,7 +869,7 @@ function Certificates() {
             </p>
           </div>
 
-          <div className="space-y-10">
+          <div className="min-w-0 space-y-10">
             {issuers.map((issuer) => (
               <div key={issuer}>
                 <h3 className="flex items-baseline gap-3 border-b border-border pb-2 font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -880,7 +887,7 @@ function Certificates() {
                         className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border/70 py-3.5"
                       >
                         <span className="font-medium">{c.name}</span>
-                        <span className="flex items-center gap-4 text-sm text-muted-foreground">
+                        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                           <span>{c.year ? `${c.kind} · ${c.year}` : c.kind}</span>
                           {c.href ? (
                             <a
@@ -920,15 +927,15 @@ function Work() {
         {work.map((w) => (
           <div
             key={w.role}
-            className="mt-10 grid gap-6 border-t-2 border-foreground pt-8 lg:grid-cols-[minmax(0,16rem)_1fr] lg:gap-16"
+            className="mt-10 grid grid-cols-1 gap-6 border-t-2 border-foreground pt-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-16"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
                 {w.dates ? `${w.period} · ${w.dates}` : w.period}
               </p>
               <h3 className="mt-3 text-xl">{w.role}</h3>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="max-w-prose text-muted-foreground">{w.summary}</p>
               <ul className="mt-6 space-y-3">
                 {w.points.map((p) => (
@@ -948,9 +955,9 @@ function Work() {
         {education.map((edu) => (
           <div
             key={edu.degree}
-            className="mt-10 grid gap-6 border-t border-border pt-8 lg:grid-cols-[minmax(0,16rem)_1fr] lg:gap-16"
+            className="mt-10 grid grid-cols-1 gap-6 border-t border-border pt-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-16"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
                 {edu.year ? `Education · ${edu.year}` : 'Education'}
               </p>
@@ -959,7 +966,7 @@ function Work() {
                 <p className="mt-1 text-sm text-muted-foreground">{edu.institution}</p>
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="max-w-prose text-muted-foreground">{edu.focus}</p>
             </div>
           </div>
@@ -988,7 +995,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
             Nine tools, grouped by the job they do. Select a tool to filter matching builds.
           </p>
         </div>
-        <dl className="mt-10 grid gap-8 border-t border-border pt-8 md:grid-cols-3 md:gap-12">
+        <dl className="mt-10 grid grid-cols-1 gap-8 border-t border-border pt-8 md:grid-cols-3 md:gap-12">
           {stack.map((group, gi) => (
             <div key={group.name}>
               <dt className="flex items-baseline gap-2">
@@ -1037,8 +1044,8 @@ function Contact() {
   return (
     <footer id="contact" aria-labelledby="contact-heading" className="scroll-mt-16 bg-band text-band-ink">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
-        <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div className="min-w-0">
             <p className="font-label text-xs uppercase tracking-[0.14em] text-band-muted">
               Open to back-end roles
             </p>
@@ -1068,7 +1075,7 @@ function Contact() {
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-band-border pt-6 text-sm text-band-muted">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono">{CONTACT_EMAIL}</span>
+            <span className="break-all font-mono">{CONTACT_EMAIL}</span>
             <CopyEmailButton variant="subtle" label="Copy" />
           </div>
           <span>Mod Sahil · Python back-end · B.Com</span>
