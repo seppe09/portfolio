@@ -1260,10 +1260,10 @@ function Certificates() {
                     .map((c) => (
                       <li
                         key={c.id}
-                        className="flex flex-col items-start gap-1.5 border-b border-border/70 py-3.5 transition-colors hover:bg-secondary/60 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4 sm:gap-y-1"
+                        className="flex flex-col items-start gap-2 border-b border-border/70 py-3.5 transition-colors hover:bg-secondary/60 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4 sm:gap-y-1"
                       >
                         <span className="font-medium">{c.name}</span>
-                        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                        <span className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-sm text-muted-foreground sm:w-auto sm:justify-end">
                           <span>{c.year ? `${c.kind} · ${c.year}` : c.kind}</span>
                           {c.href ? (
                             <a
@@ -1276,7 +1276,9 @@ function Certificates() {
                               <ExternalLink size={14} strokeWidth={ICON} aria-hidden="true" />
                             </a>
                           ) : (
-                            <span className="text-xs">Link on request</span>
+                            <span className="inline-flex items-center rounded-full border border-border bg-card/70 px-2.5 py-0.5 font-mono text-[0.68rem] text-muted-foreground">
+                              Link on request
+                            </span>
                           )}
                         </span>
                       </li>
