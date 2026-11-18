@@ -22,6 +22,7 @@
     line-height: var(--body-line);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
@@ -53,21 +54,94 @@
   }
 }
 
+/* ── keyframes ───────────────────────────────────────── */
+
 @keyframes terminal-fade {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  33%       { transform: translateY(-18px) translateX(10px); }
+  66%       { transform: translateY(-8px) translateX(-8px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%       { transform: translateY(-24px) scale(1.04); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.25; }
+  50%       { opacity: 0.45; }
+}
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+@keyframes draw-line {
+  from { transform: scaleX(0); transform-origin: left; }
+  to   { transform: scaleX(1); transform-origin: left; }
+}
+
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── animation utilities ─────────────────────────────── */
 
 .animate-terminal-in {
   animation: terminal-fade var(--motion-fast) ease-out both;
 }
 
+.animate-float {
+  animation: float 9s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 12s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 4s ease-in-out infinite;
+}
+
+.animate-cursor-blink {
+  animation: cursor-blink 1.1s step-end infinite;
+}
+
+/* Button shimmer sweep on hover — add class to button wrapper */
+.shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in oklch, white 22%, transparent) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  transition: none;
+}
+.shimmer-btn:hover::after {
+  animation: shimmer 0.55s ease-out forwards;
+}
+
+/* Scrollbar hide */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -75,3 +149,14 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Dot-grid hero overlay */
+.dot-grid {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--band-border) 60%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+}
+

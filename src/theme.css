@@ -37,11 +37,15 @@
   --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-label: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius: 0.5rem;
   /* A pill radius is for controls. Panels take the same corner up to a bound. */
   --radius-panel: min(var(--radius), 0.75rem);
   --shadow: 0 1px 2px oklch(0.225 0.022 150 / 0.06), 0 16px 44px oklch(0.225 0.022 150 / 0.09);
+  --shadow-card: 0 1px 3px oklch(0.225 0.022 150 / 0.07), 0 8px 24px oklch(0.225 0.022 150 / 0.08);
+  --shadow-card-hover: 0 4px 12px oklch(0.225 0.022 150 / 0.1), 0 24px 56px oklch(0.225 0.022 150 / 0.14);
+  --shadow-glow: 0 0 40px oklch(0.855 0.185 122 / 0.18);
 
   --hero-size: clamp(3rem, 7.6vw, 6rem);
   --hero-mobile: clamp(2.5rem, 11vw, 3.5rem);
@@ -49,7 +53,7 @@
   --heading-line: 1.02;
   --heading-weight: 700;
   --body-size: 1rem;
-  --body-line: 1.6;
+  --body-line: 1.65;
   /* The display face carries the width axis; this is the one place it is set. */
   --display-stretch: 92%;
 
@@ -58,6 +62,10 @@
   --section-space: clamp(2.75rem, 7vw, 6.5rem);
   --layout-gap: 2rem;
   --motion-fast: 180ms;
+  --motion-base: 320ms;
+  --motion-slow: 500ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme inline {
@@ -90,7 +98,7 @@
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
   --font-label: var(--font-label);
-  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-code);
 
   /* shadcn's own mapping: rounded-md is the control, rounded-xl the panel. */
   --radius-sm: max(0px, calc(var(--radius-panel) - 4px));
@@ -99,6 +107,9 @@
   --radius-xl: calc(var(--radius-panel) + 4px);
 
   --shadow-raised: var(--shadow);
+  --shadow-raised-card: var(--shadow-card);
+  --shadow-raised-card-hover: var(--shadow-card-hover);
+  --shadow-glow-accent: var(--shadow-glow);
   --spacing-gutter: var(--gutter);
   --spacing-section: var(--section-space);
   --spacing-layout: var(--layout-gap);

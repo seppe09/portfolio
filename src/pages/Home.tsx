@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import {
   ArrowRight,
   Check,
@@ -38,6 +39,18 @@ import {
   work,
   type Project,
 } from '@/data/portfolio'
+import {
+  fadeUp,
+  fadeIn,
+  slideLeft,
+  slideRight,
+  staggerContainer,
+  staggerItem,
+  scaleUp,
+  heroText,
+  heroWord,
+  viewport,
+} from '@/lib/animations'
 
 const ICON = 1.75
 
@@ -213,17 +226,18 @@ function MobileMenu({
 
 function StickyNav({ activeSection, visible }: { activeSection: string; visible: boolean }) {
   return (
-    <div
+    <motion.div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 top-0 z-40 border-b border-band-border/80 bg-band/95 pt-[env(safe-area-inset-top)] text-band-ink backdrop-blur-md transition-all duration-200 ${
-        visible ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
-      }`}
+      initial={false}
+      animate={visible ? { y: 0, opacity: 1 } : { y: '-100%', opacity: 0 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed inset-x-0 top-0 z-40 border-b border-band-border/60 bg-band/90 pt-[env(safe-area-inset-top)] text-band-ink backdrop-blur-xl"
     >
       <div className="mx-auto flex h-14 w-full max-w-content items-center justify-between gap-3 px-gutter">
         <a
           href="#"
           tabIndex={visible ? 0 : -1}
-          className="inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold text-band-ink"
+          className="inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold text-band-ink transition-opacity hover:opacity-80"
         >
           <BrandMark className="size-7 text-accent" />
           <span className="type-display">Mod Sahil</span>
@@ -240,13 +254,20 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
                 href={`#${item.id}`}
                 tabIndex={visible ? 0 : -1}
                 aria-current={active ? 'location' : undefined}
-                className={`shrink-0 whitespace-nowrap rounded-sm px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`relative shrink-0 whitespace-nowrap rounded-sm px-2.5 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-band-2 text-accent'
+                    ? 'text-accent'
                     : 'text-band-muted hover:text-band-ink'
                 }`}
               >
-                {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 rounded-sm bg-band-2"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
               </a>
             )
           })}
@@ -256,7 +277,7 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               tabIndex={visible ? 0 : -1}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90 md:min-h-9"
+              className="shimmer-btn inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90 md:min-h-9"
             >
               <span className="sm:hidden">Email</span>
               <span className="hidden sm:inline">Email Mod</span>
@@ -266,7 +287,7 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
           <MobileMenu activeSection={activeSection} tabIndex={visible ? 0 : -1} />
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
 
@@ -336,12 +357,13 @@ function Terminal() {
 
   return (
     <div className="w-full min-w-0 max-w-full">
-      <div className="w-full overflow-hidden rounded-lg border border-band-border bg-band-2 shadow-[0_24px_60px_-24px_color-mix(in_oklch,var(--band)_90%,transparent)]">
-        <div className="flex items-center justify-between gap-2 border-b border-band-border px-2.5 py-2 sm:px-4 sm:py-2.5">
-          <div className="hidden shrink-0 items-center gap-2 sm:flex" aria-hidden="true">
-            <span className="size-2 rounded-full bg-band-border" />
-            <span className="size-2 rounded-full bg-band-border" />
-            <span className="size-2 rounded-full bg-band-border" />
+      <div className="w-full overflow-hidden rounded-xl border border-band-border/80 bg-band-2 shadow-[0_32px_72px_-20px_color-mix(in_oklch,var(--band)_80%,black_20%)]">
+        {/* title bar */}
+        <div className="flex items-center justify-between gap-2 border-b border-band-border/60 bg-band/60 px-2.5 py-2 sm:px-4 sm:py-2.5">
+          <div className="hidden shrink-0 items-center gap-1.5 sm:flex" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-[oklch(0.6_0.18_25)]" />
+            <span className="size-2.5 rounded-full bg-[oklch(0.72_0.14_80)]" />
+            <span className="size-2.5 rounded-full bg-[oklch(0.72_0.18_142)]" />
           </div>
           <div
             role="tablist"
@@ -359,10 +381,10 @@ function Terminal() {
                   aria-selected={selected}
                   aria-controls={`term-panel-${tab.id}`}
                   onClick={() => setActiveId(tab.id)}
-                  className={`flex min-h-9 items-center justify-center rounded-sm px-2 font-mono text-[0.72rem] transition-colors sm:min-h-7 sm:px-2.5 sm:text-[0.7rem] ${
+                  className={`flex min-h-9 items-center justify-center rounded-md px-2 font-mono text-[0.72rem] transition-all duration-200 sm:min-h-7 sm:px-2.5 sm:text-[0.7rem] ${
                     selected
-                      ? 'bg-band text-accent'
-                      : 'text-band-muted hover:text-band-ink'
+                      ? 'bg-band text-accent shadow-sm'
+                      : 'text-band-muted hover:bg-band/50 hover:text-band-ink'
                   }`}
                 >
                   {tab.label}
@@ -371,12 +393,15 @@ function Terminal() {
             })}
           </div>
         </div>
-        <pre
+        <motion.pre
           id={`term-panel-${activeTab.id}`}
           role="tabpanel"
           aria-labelledby={`term-tab-${activeTab.id}`}
           key={activeTab.id}
-          className="animate-terminal-in min-h-[14.5rem] w-full max-w-full overflow-x-auto px-3 py-3.5 font-mono text-[0.72rem] leading-relaxed text-band-muted sm:min-h-[15.5rem] sm:px-4 sm:py-4 sm:text-[0.86rem]"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          className="min-h-[14.5rem] w-full max-w-full overflow-x-auto px-3 py-3.5 font-mono text-[0.72rem] leading-relaxed text-band-muted sm:min-h-[15.5rem] sm:px-4 sm:py-4 sm:text-[0.86rem]"
         >
           <code>
             {activeTab.lines.map((line, idx) => (
@@ -395,10 +420,10 @@ function Terminal() {
             ))}
             <span className="mt-1 inline-flex items-center">
               {'$ '}
-              <span className="ml-1 inline-block h-[0.9em] w-[0.5em] animate-pulse bg-accent" />
+              <span className="animate-cursor-blink ml-1 inline-block h-[0.9em] w-[0.5em] bg-accent" />
             </span>
           </code>
-        </pre>
+        </motion.pre>
       </div>
     </div>
   )
@@ -435,28 +460,73 @@ function ProfileLinkBar() {
 }
 
 function Hero({ activeSection }: { activeSection: string }) {
+  const heroRef = useRef<HTMLElement>(null)
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
+  const springX = useSpring(mouseX, { stiffness: 60, damping: 20 })
+  const springY = useSpring(mouseY, { stiffness: 60, damping: 20 })
+  const blobX = useTransform(springX, (v) => `${v * 0.04}px`)
+  const blobY = useTransform(springY, (v) => `${v * 0.04}px`)
+
+  function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
+    const rect = heroRef.current?.getBoundingClientRect()
+    if (!rect) return
+    mouseX.set(e.clientX - rect.left - rect.width / 2)
+    mouseY.set(e.clientY - rect.top - rect.height / 2)
+  }
+
+  const heroLines = ['Mod', 'Sahil']
+
   return (
-    <header className="relative overflow-hidden bg-band pt-[env(safe-area-inset-top)] text-band-ink">
-      {/* light behind the name, from the accent token */}
+    <header
+      ref={heroRef}
+      onMouseMove={handleMouseMove}
+      className="relative overflow-hidden bg-band pt-[env(safe-area-inset-top)] text-band-ink"
+    >
+      {/* dot-grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 -top-40 size-[36rem] rounded-full opacity-30 blur-3xl"
+        className="dot-grid pointer-events-none absolute inset-0 opacity-[0.35]"
+      />
+
+      {/* floating glow blob */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          x: blobX,
+          y: blobY,
+          background:
+            'radial-gradient(closest-side, color-mix(in oklch, var(--accent) 55%, transparent), transparent)',
+        }}
+        className="animate-float pointer-events-none absolute -left-40 -top-40 size-[40rem] rounded-full opacity-30 blur-3xl"
+      />
+      {/* second subtle blob */}
+      <div
+        aria-hidden="true"
+        className="animate-float-slow pointer-events-none absolute -right-20 bottom-0 size-[28rem] rounded-full opacity-15 blur-3xl"
         style={{
           background:
-            'radial-gradient(closest-side, color-mix(in oklch, var(--accent) 45%, transparent), transparent)',
+            'radial-gradient(closest-side, color-mix(in oklch, var(--accent) 30%, transparent), transparent)',
         }}
       />
+
       <div className="relative mx-auto w-full max-w-content px-gutter pb-12 pt-4 sm:pb-24 sm:pt-8">
         <div className="flex items-center justify-between gap-4">
-          <a
+          <motion.a
             href="#"
-            className="inline-flex min-h-11 items-center gap-3 transition-opacity hover:opacity-90"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="inline-flex min-h-11 items-center gap-3 transition-opacity hover:opacity-80"
           >
             <BrandMark className="size-9 text-accent" />
             <span className="type-display text-base">Mod Sahil</span>
-          </a>
-          <nav
+          </motion.a>
+          <motion.nav
             aria-label="Primary"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="hidden items-center gap-x-6 text-sm text-band-muted md:flex"
           >
             {NAV_ITEMS.map((item) => (
@@ -468,51 +538,112 @@ function Hero({ activeSection }: { activeSection: string }) {
                 {item.label}
               </a>
             ))}
-          </nav>
-          <MobileMenu activeSection={activeSection} />
+          </motion.nav>
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <MobileMenu activeSection={activeSection} />
+          </motion.div>
         </div>
 
         <div className="mt-8 grid grid-cols-1 items-center gap-8 sm:mt-16 sm:gap-12 lg:mt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <div className="min-w-0 lg:py-6">
-            <p className="font-label text-[0.75rem] font-medium uppercase tracking-[0.14em] text-band-muted sm:text-[0.8125rem]">
+            <motion.p
+              variants={fadeIn}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.2 }}
+              className="font-label text-[0.75rem] font-medium uppercase tracking-[0.14em] text-band-muted sm:text-[0.8125rem]"
+            >
               Python back-end developer · B.Com
-            </p>
-            <h1 className="type-display mt-3 text-[var(--hero-mobile)] leading-[var(--heading-line)] sm:mt-4 sm:text-[var(--hero-size)]">
-              Mod Sahil
-            </h1>
-            <p className="mt-4 max-w-lg font-display text-[1.15rem] font-medium leading-[1.3] tracking-tight text-band-ink sm:mt-5 sm:text-[1.4rem]">
+            </motion.p>
+
+            {/* hero name — word-stagger */}
+            <motion.h1
+              variants={heroText}
+              initial="hidden"
+              animate="visible"
+              className="type-display mt-3 text-[var(--hero-mobile)] leading-[var(--heading-line)] sm:mt-4 sm:text-[var(--hero-size)]"
+              aria-label="Mod Sahil"
+            >
+              {heroLines.map((word) => (
+                <motion.span
+                  key={word}
+                  variants={heroWord}
+                  className="inline-block after:content-['_']"
+                >
+                  {word}
+                </motion.span>
+              ))}
+            </motion.h1>
+
+            <motion.p
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.42 }}
+              className="mt-4 max-w-lg font-display text-[1.15rem] font-medium leading-[1.3] tracking-tight text-band-ink sm:mt-5 sm:text-[1.4rem]"
+            >
               Django and FastAPI services that keep the figures straight.
-            </p>
-            <p className="mt-4 max-w-lg text-[0.95rem] text-band-muted sm:mt-5 sm:text-lg">
+            </motion.p>
+            <motion.p
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.52 }}
+              className="mt-4 max-w-lg text-[0.95rem] leading-relaxed text-band-muted sm:mt-5 sm:text-lg"
+            >
               I build the part behind the screen — models, queues, containers — for products that
               count things: budgets, orders, enrolments. One year shipping it in production.
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
+            </motion.p>
+
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.62 }}
+              className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center"
+            >
               <a
                 href="#projects"
-                className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
+                className="shimmer-btn group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-all duration-200 hover:shadow-[var(--shadow-glow)] focus-visible:outline-accent sm:w-auto"
               >
                 See the projects
                 <ArrowRight
                   size={16}
                   strokeWidth={ICON}
                   aria-hidden="true"
-                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="transition-transform duration-150 group-hover:translate-x-1"
                 />
               </a>
               <a
                 href="#contact"
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-md border border-band-border px-5 py-3 text-sm font-medium text-band-ink transition-colors hover:border-band-ink sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-md border border-band-border px-5 py-3 text-sm font-medium text-band-ink transition-colors hover:border-band-ink hover:bg-band-2/50 sm:w-auto"
               >
                 Email Mod
               </a>
-            </div>
-            <ProfileLinkBar />
+            </motion.div>
+            <motion.div
+              variants={fadeIn}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.75 }}
+            >
+              <ProfileLinkBar />
+            </motion.div>
           </div>
 
-          <div className="min-w-0 lg:-mr-24 xl:-mr-40">
+          <motion.div
+            variants={slideRight}
+            initial="hidden"
+            animate="visible"
+            transition={{ delay: 0.35 }}
+            className="min-w-0 lg:-mr-24 xl:-mr-40"
+          >
             <Terminal />
-          </div>
+          </motion.div>
         </div>
       </div>
     </header>
@@ -588,9 +719,9 @@ function ProjectActions({
       <button
         type="button"
         onClick={() => onInspect(project)}
-        className="inline-flex min-h-10 items-center gap-1.5 text-primary underline decoration-accent-deep decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-primary transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground"
       >
-        <Layers size={15} strokeWidth={ICON} aria-hidden="true" />
+        <Layers size={13} strokeWidth={ICON} aria-hidden="true" />
         Architecture
       </button>
       {project.repo && (
@@ -744,7 +875,13 @@ function Projects({
   return (
     <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-16 bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport}
+          className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6"
+        >
           <h2 id="projects-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
             Six builds, two of them about money.
           </h2>
@@ -752,9 +889,15 @@ function Projects({
             The first two came out of the commerce degree: a budget tracker and a storefront. The
             rest are the services around them.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+        <motion.div
+          variants={fadeIn}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport}
+          className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4"
+        >
           <div
             className="no-scrollbar -mx-gutter flex flex-nowrap items-center gap-2 overflow-x-auto px-gutter pb-1 sm:mx-0 sm:flex-wrap sm:gap-1.5 sm:overflow-visible sm:px-0 sm:pb-0"
             role="group"
@@ -768,9 +911,9 @@ function Projects({
                   type="button"
                   onClick={() => onSelectTool(tool)}
                   aria-pressed={active}
-                  className={`inline-flex min-h-10 shrink-0 items-center rounded-sm px-3 font-mono text-xs transition-colors sm:min-h-8 sm:px-2.5 ${
+                  className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-3.5 font-mono text-xs transition-all duration-200 sm:min-h-8 sm:px-3 ${
                     active
-                      ? 'bg-primary text-primary-foreground'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary'
                   }`}
                 >
@@ -794,11 +937,16 @@ function Projects({
               ? `Showing ${filtered.length} of ${projects.length} builds using ${selectedTool}`
               : 'Tap any build to inspect its architecture — public repo links coming soon.'}
           </p>
-        </div>
+        </motion.div>
 
         {isFiltered ? (
           filtered.length === 0 ? (
-            <div className="mt-10 rounded-lg border border-border bg-card p-8 text-center">
+            <motion.div
+              variants={scaleUp}
+              initial="hidden"
+              animate="visible"
+              className="mt-10 rounded-xl border border-border bg-card p-8 text-center"
+            >
               <p className="text-muted-foreground">
                 No builds are tagged directly with <span className="font-mono text-foreground">{selectedTool}</span>.
               </p>
@@ -809,15 +957,21 @@ function Projects({
               >
                 Show all six builds
               </button>
-            </div>
+            </motion.div>
           ) : (
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              animate="visible"
+              className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2"
+            >
               {filtered.map((p) => {
                 const index = projects.findIndex((item) => item.slug === p.slug) + 1
                 return (
-                  <article
+                  <motion.article
                     key={p.slug}
-                    className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised sm:p-6"
+                    variants={staggerItem}
+                    className="group flex min-w-0 flex-col rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-raised-card)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-[var(--shadow-raised-card-hover)] sm:p-6"
                   >
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-muted-foreground">
@@ -839,15 +993,21 @@ function Projects({
                     <div className="mt-5 border-t border-border pt-3">
                       <ProjectActions project={p} onInspect={setInspected} />
                     </div>
-                  </article>
+                  </motion.article>
                 )
               })}
-            </div>
+            </motion.div>
           )
         ) : (
           <>
             {/* lead card — wide, board-like */}
-            <article className="mt-10 grid grid-cols-1 gap-8 rounded-lg bg-card p-5 shadow-raised sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
+            <motion.article
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              className="mt-10 grid grid-cols-1 gap-8 rounded-xl bg-card p-5 shadow-[var(--shadow-raised-card)] sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14"
+            >
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">01</span>
@@ -868,7 +1028,7 @@ function Projects({
                   <ProjectActions project={leadProject} onInspect={setInspected} />
                 </div>
               </div>
-              <div className="w-full min-w-0 overflow-hidden rounded-md border border-band-border bg-band p-4 text-band-muted sm:p-5 lg:w-80">
+              <div className="w-full min-w-0 overflow-hidden rounded-lg border border-band-border bg-band p-4 text-band-muted sm:p-5 lg:w-80">
                 <div className="flex items-center justify-between gap-3 border-b border-band-border pb-2.5">
                   <p className="font-label text-[0.68rem] uppercase tracking-[0.14em]">
                     Aggregated in SQL
@@ -891,13 +1051,20 @@ function Projects({
                   PostgreSQL · indexed per account &amp; month
                 </p>
               </div>
-            </article>
+            </motion.article>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2"
+            >
               {asideProjects.map((p, i) => (
-                <article
+                <motion.article
                   key={p.slug}
-                  className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-raised sm:p-6"
+                  variants={staggerItem}
+                  className="group flex min-w-0 flex-col rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-raised-card)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-[var(--shadow-raised-card-hover)] sm:p-6"
                 >
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-xs text-muted-foreground">
@@ -919,12 +1086,18 @@ function Projects({
                   <div className="mt-5 border-t border-border pt-3">
                     <ProjectActions project={p} onInspect={setInspected} />
                   </div>
-                </article>
+                </motion.article>
               ))}
-            </div>
+            </motion.div>
 
             {/* the sixth build closes the board on its own line, quieter than the two-up */}
-            <article className="mt-6 grid grid-cols-1 gap-6 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+            <motion.article
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              className="mt-6 grid grid-cols-1 gap-6 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
+            >
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">06</span>
@@ -948,7 +1121,7 @@ function Projects({
                   <ProjectActions project={lastProject} onInspect={setInspected} alignRight />
                 </div>
               </div>
-            </article>
+            </motion.article>
           </>
         )}
       </div>
@@ -970,7 +1143,13 @@ function Certificates() {
     >
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-20">
-          <div className="min-w-0">
+          <motion.div
+            variants={slideLeft}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            className="min-w-0"
+          >
             <h2 id="certificates-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
               Certificates
             </h2>
@@ -979,11 +1158,17 @@ function Certificates() {
               frameworks and the queue. Verification links are being added — until then, ask and I
               will send the certificate files.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="min-w-0 space-y-10">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            className="min-w-0 space-y-10"
+          >
             {issuers.map((issuer) => (
-              <div key={issuer}>
+              <motion.div key={issuer} variants={staggerItem}>
                 <h3 className="flex items-baseline gap-3 border-b border-border pb-2 font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
                   {issuer}
                   <span className="font-mono text-[0.68rem] tracking-normal">
@@ -996,7 +1181,7 @@ function Certificates() {
                     .map((c) => (
                       <li
                         key={c.id}
-                        className="flex flex-col items-start gap-1.5 border-b border-border/70 py-3.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4 sm:gap-y-1"
+                        className="flex flex-col items-start gap-1.5 border-b border-border/70 py-3.5 transition-colors hover:bg-secondary/60 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4 sm:gap-y-1"
                       >
                         <span className="font-medium">{c.name}</span>
                         <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -1018,9 +1203,9 @@ function Certificates() {
                       </li>
                     ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -1033,12 +1218,24 @@ function Work() {
   return (
     <section id="work" aria-labelledby="work-heading" className="scroll-mt-16 bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
-        <h2 id="work-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
+        <motion.h2
+          id="work-heading"
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport}
+          className="text-[clamp(1.9rem,3.6vw,3rem)]"
+        >
           Work
-        </h2>
-        {work.map((w) => (
-          <div
+        </motion.h2>
+        {work.map((w, wi) => (
+          <motion.div
             key={w.role}
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            transition={{ delay: wi * 0.07 }}
             className="mt-10 grid grid-cols-1 gap-6 border-t-2 border-foreground pt-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-16"
           >
             <div className="min-w-0">
@@ -1061,12 +1258,17 @@ function Work() {
                 <StackChips tools={w.tools} />
               </div>
             </div>
-          </div>
+          </motion.div>
         ))}
 
-        {education.map((edu) => (
-          <div
+        {education.map((edu, ei) => (
+          <motion.div
             key={edu.degree}
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            transition={{ delay: ei * 0.07 }}
             className="mt-10 grid grid-cols-1 gap-6 border-t border-border pt-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-16"
           >
             <div className="min-w-0">
@@ -1081,7 +1283,7 @@ function Work() {
             <div className="min-w-0">
               <p className="max-w-prose text-muted-foreground">{edu.focus}</p>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>
@@ -1099,17 +1301,29 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
   return (
     <section id="stack" aria-labelledby="stack-heading" className="scroll-mt-16 bg-secondary">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport}
+          className="flex flex-wrap items-baseline justify-between gap-3"
+        >
           <h2 id="stack-heading" className="text-[clamp(1.9rem,3.6vw,3rem)]">
             The stack
           </h2>
           <p className="text-sm text-muted-foreground">
             Nine tools, grouped by the job they do. Select a tool to filter matching builds.
           </p>
-        </div>
-        <dl className="mt-10 grid grid-cols-1 gap-8 border-t border-border pt-8 md:grid-cols-3 md:gap-12">
+        </motion.div>
+        <motion.dl
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport}
+          className="mt-10 grid grid-cols-1 gap-8 border-t border-border pt-8 md:grid-cols-3 md:gap-12"
+        >
           {stack.map((group, gi) => (
-            <div key={group.name}>
+            <motion.div key={group.name} variants={staggerItem}>
               <dt className="flex items-baseline gap-2">
                 <span className="font-mono text-[0.68rem] text-muted-foreground">
                   0{gi + 1}
@@ -1124,7 +1338,7 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
                     return (
                       <span
                         key={t}
-                        className="inline-flex min-h-10 items-center rounded-sm border border-border bg-card px-3 font-mono text-xs sm:min-h-0 sm:px-2.5 sm:py-1"
+                        className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 font-mono text-xs sm:min-h-0 sm:px-2.5 sm:py-1"
                       >
                         {t}
                       </span>
@@ -1135,16 +1349,16 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
                       key={t}
                       type="button"
                       onClick={() => handleToolClick(t)}
-                      className="inline-flex min-h-10 items-center rounded-sm border border-border bg-card px-3 font-mono text-xs transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground sm:min-h-0 sm:px-2.5 sm:py-1"
+                      className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 font-mono text-xs transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-sm sm:min-h-0 sm:px-2.5 sm:py-1"
                     >
                       {t}
                     </button>
                   )
                 })}
               </dd>
-            </div>
+            </motion.div>
           ))}
-        </dl>
+        </motion.dl>
       </div>
     </section>
   )
@@ -1154,40 +1368,98 @@ function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
 
 function Contact() {
   return (
-    <footer id="contact" aria-labelledby="contact-heading" className="scroll-mt-16 bg-band pb-[env(safe-area-inset-bottom)] text-band-ink">
-      <div className="mx-auto w-full max-w-content px-gutter py-section">
+    <footer id="contact" aria-labelledby="contact-heading" className="relative scroll-mt-16 overflow-hidden bg-band pb-[env(safe-area-inset-bottom)] text-band-ink">
+      {/* animated glow blobs */}
+      <div
+        aria-hidden="true"
+        className="animate-pulse-glow pointer-events-none absolute -bottom-20 -right-20 size-[32rem] rounded-full blur-3xl"
+        style={{
+          background:
+            'radial-gradient(closest-side, color-mix(in oklch, var(--accent) 25%, transparent), transparent)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="animate-float-slow pointer-events-none absolute -left-10 top-10 size-[20rem] rounded-full opacity-20 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(closest-side, color-mix(in oklch, var(--accent) 35%, transparent), transparent)',
+        }}
+      />
+
+      <div className="relative mx-auto w-full max-w-content px-gutter py-section">
         <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="min-w-0">
-            <p className="font-label text-xs uppercase tracking-[0.14em] text-band-muted">
+            <motion.p
+              variants={fadeIn}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              className="font-label text-xs uppercase tracking-[0.14em] text-band-muted"
+            >
               Open to back-end roles
-            </p>
-            <h2 id="contact-heading" className="mt-4 max-w-2xl text-[clamp(1.75rem,4.4vw,3.5rem)] sm:mt-5">
+            </motion.p>
+            <motion.h2
+              id="contact-heading"
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              className="mt-4 max-w-2xl text-[clamp(1.75rem,4.4vw,3.5rem)] sm:mt-5"
+            >
               Send the spec. I will tell you how I would build it.
-            </h2>
-            <p className="mt-4 max-w-md text-band-muted sm:mt-5">
+            </motion.h2>
+            <motion.p
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              transition={{ delay: 0.1 }}
+              className="mt-4 max-w-md text-band-muted sm:mt-5"
+            >
               Fastest route is email — a short note about the role or the project is enough.
-            </p>
-            <ProfileLinkBar />
+            </motion.p>
+            <motion.div
+              variants={fadeIn}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              transition={{ delay: 0.2 }}
+            >
+              <ProfileLinkBar />
+            </motion.div>
           </div>
           {CONTACT_EMAIL && (
-            <div className="flex flex-col gap-3 sm:flex-row lg:self-end">
+            <motion.div
+              variants={slideRight}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              className="flex flex-col gap-3 sm:flex-row lg:self-end"
+            >
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
+                className="shimmer-btn group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-all duration-200 hover:shadow-[var(--shadow-glow-accent)] focus-visible:outline-accent sm:w-auto"
               >
                 Email Mod
                 <ArrowRight
                   size={18}
                   strokeWidth={ICON}
                   aria-hidden="true"
-                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="transition-transform duration-150 group-hover:translate-x-1"
                 />
               </a>
               <CopyEmailButton />
-            </div>
+            </motion.div>
           )}
         </div>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-band-border pt-6 text-sm text-band-muted">
+        <motion.div
+          variants={fadeIn}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewport}
+          className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-band-border pt-6 text-sm text-band-muted"
+        >
           {CONTACT_EMAIL ? (
             <div className="flex flex-wrap items-center gap-3">
               <span className="break-all font-mono">{CONTACT_EMAIL}</span>
@@ -1197,7 +1469,7 @@ function Contact() {
             <span className="font-mono text-xs">Configure VITE_CONTACT_EMAIL in .env</span>
           )}
           <span>Mod Sahil · Python back-end · B.Com</span>
-        </div>
+        </motion.div>
       </div>
     </footer>
   )
