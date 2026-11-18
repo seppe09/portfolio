@@ -1,0 +1,8 @@
+/* The site's faces. Imported before Tailwind because CSS requires a remote
+   @import at the top of the bundled sheet. Changing a face means changing this
+   import and the --font-* values in theme.css together.
+   Bricolage Grotesque — display, with width and optical size on the axes, which
+   is what gives the name and the headings their editorial cut.
+   Instrument Sans — body and labels; a quiet grotesque that lets the display
+   face do the talking. */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&display=swap");
