@@ -1543,8 +1543,15 @@ function Contact() {
         >
           {CONTACT_EMAIL ? (
             <div className="flex flex-wrap items-center gap-3">
-              <span className="break-all font-mono">{CONTACT_EMAIL}</span>
-              <CopyEmailButton variant="subtle" label="Copy" />
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="break-all font-mono text-band-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
+              >
+                {CONTACT_EMAIL}
+              </a>
+              <span className="hidden sm:inline-flex">
+                <CopyEmailButton variant="subtle" label="Copy" />
+              </span>
             </div>
           ) : (
             <span className="font-mono text-xs">Configure VITE_CONTACT_EMAIL in .env</span>
