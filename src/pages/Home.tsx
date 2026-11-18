@@ -79,7 +79,7 @@ function Hero() {
             <p className="font-label text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-band-muted">
               Python back-end developer · B.Com
             </p>
-            <h1 className="type-display mt-4 text-[var(--hero-size)] leading-[var(--heading-line)]">
+            <h1 className="type-display mt-4 text-[var(--hero-mobile)] leading-[var(--heading-line)] sm:text-[var(--hero-size)]">
               Mod Sahil
             </h1>
             <p className="mt-5 max-w-lg font-display text-[1.25rem] font-medium leading-[1.3] tracking-tight text-band-ink sm:text-[1.4rem]">
@@ -121,9 +121,9 @@ const leadProject = projects[0]
 const asideProjects = projects.slice(1, 5)
 const lastProject = projects[5]
 
-function StackChips({ tools }: { tools: string[] }) {
+function StackChips({ tools, className }: { tools: string[]; className?: string }) {
   return (
-    <ul className="flex flex-wrap gap-1.5">
+    <ul className={`flex flex-wrap gap-1.5${className ? ` ${className}` : ''}`}>
       {tools.map((t) => (
         <li
           key={t}
@@ -195,9 +195,11 @@ function Projects() {
             <div className="mt-6">
               <StackChips tools={leadProject.stack} />
             </div>
-            <div className="mt-6">
-              <ProjectLinks repo={leadProject.repo} demo={leadProject.demo} />
-            </div>
+            {(leadProject.repo || leadProject.demo) && (
+              <div className="mt-6">
+                <ProjectLinks repo={leadProject.repo} demo={leadProject.demo} />
+              </div>
+            )}
           </div>
           <div className="rounded-md bg-band p-5 text-band-muted lg:w-64">
             <p className="font-label text-[0.68rem] uppercase tracking-[0.14em]">Aggregated in SQL</p>
@@ -237,9 +239,11 @@ function Projects() {
               <div className="mt-5">
                 <StackChips tools={p.stack} />
               </div>
-              <div className="mt-5 border-t border-border pt-4">
-                <ProjectLinks repo={p.repo} demo={p.demo} />
-              </div>
+              {(p.repo || p.demo) && (
+                <div className="mt-5 border-t border-border pt-4">
+                  <ProjectLinks repo={p.repo} demo={p.demo} />
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -257,10 +261,12 @@ function Projects() {
             <p className="mt-3 max-w-prose text-base text-muted-foreground">{lastProject.summary}</p>
           </div>
           <div className="md:text-right">
-            <StackChips tools={lastProject.stack} />
-            <div className="mt-4">
-              <ProjectLinks repo={lastProject.repo} demo={lastProject.demo} />
-            </div>
+            <StackChips tools={lastProject.stack} className="md:justify-end" />
+            {(lastProject.repo || lastProject.demo) && (
+              <div className="mt-4">
+                <ProjectLinks repo={lastProject.repo} demo={lastProject.demo} />
+              </div>
+            )}
           </div>
         </article>
       </div>

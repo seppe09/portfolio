@@ -6,7 +6,7 @@
      ink — a deep olive-black with a green cast — used as the ground for the
      two bands. */
   --background: oklch(0.972 0.014 108);
-  --foreground: oklch(0.985 0.008 108);
+  --foreground: oklch(0.225 0.022 150);
   --card: oklch(0.996 0.006 108);
   --card-foreground: oklch(0.225 0.022 150);
   --popover: oklch(0.996 0.006 108);
