@@ -565,14 +565,14 @@ function Hero({ activeSection }: { activeSection: string }) {
               variants={heroText}
               initial="hidden"
               animate="visible"
-              className="type-display mt-3 text-[var(--hero-mobile)] leading-[var(--heading-line)] sm:mt-4 sm:text-[var(--hero-size)]"
+              className="type-display mt-3 flex flex-wrap gap-x-[0.26em] text-[length:var(--hero-mobile)] leading-[var(--heading-line)] sm:mt-4 sm:text-[length:var(--hero-size)]"
               aria-label="Mod Sahil"
             >
               {heroLines.map((word) => (
                 <motion.span
                   key={word}
                   variants={heroWord}
-                  className="inline-block after:content-['_']"
+                  className="inline-block"
                 >
                   {word}
                 </motion.span>
