@@ -1,3 +1,11 @@
+export type ProjectDetails = {
+  problem: string
+  architecture: string
+  highlights: string[]
+  snippetLabel: string
+  snippet: string
+}
+
 export type Project = {
   slug: string
   title: string
@@ -7,6 +15,7 @@ export type Project = {
   /** null where the owner has no public repository or deployment yet. */
   repo: string | null
   demo: string | null
+  details: ProjectDetails
 }
 
 /* The six builds, ordered so the two commerce-rooted ones lead — the degree is
@@ -22,6 +31,26 @@ export const projects: Project[] = [
     stack: ['Django', 'PostgreSQL', 'Celery', 'Redis', 'Docker'],
     repo: null,
     demo: null,
+    details: {
+      problem:
+        'Naive personal finance apps pull thousands of transaction rows into Python to sum categories and monthly totals, slowing down as history grows.',
+      architecture:
+        'Django REST endpoints backed by normalized PostgreSQL account, category, and ledger tables. Monthly and annual summaries run as single SQL GROUP BY aggregations, while recurring exports and scheduled rollups run in Celery via Redis.',
+      highlights: [
+        'Strict per-user queryset scoping so accounts and transactions never leak across tenants.',
+        'Database-level aggregations and indexed (user_id, month, category_id) lookups for fast reporting.',
+        'Containerized web, worker, and PostgreSQL services with Docker Compose.',
+      ],
+      snippetLabel: 'Monthly category rollup (SQL)',
+      snippet: `SELECT c.name AS category,
+       SUM(t.amount) AS total_spent,
+       COUNT(*) AS entries
+FROM ledger_transaction t
+JOIN ledger_category c ON c.id = t.category_id
+WHERE t.account_id = $1 AND t.month = '2025-04'
+GROUP BY c.name
+ORDER BY total_spent DESC;`,
+    },
   },
   {
     slug: 'ecommerce',
@@ -32,6 +61,23 @@ export const projects: Project[] = [
     stack: ['Django', 'PostgreSQL', 'Redis', 'Celery', 'Docker'],
     repo: null,
     demo: null,
+    details: {
+      problem:
+        'Concurrent checkouts can oversell limited inventory, and generating PDFs or sending confirmation emails inline stalls the HTTP response.',
+      architecture:
+        'Django order pipeline using atomic database transactions with row-level locking (`select_for_update`) on SKU stock. Once payment state commits, post-order side effects are enqueued onto Celery via `transaction.on_commit`.',
+      highlights: [
+        'Atomic inventory reservation prevents race conditions on the final unit in stock.',
+        'Order confirmation emails and PDF invoice generation run asynchronously on Celery workers.',
+        'Idempotent task handoff triggered only after the checkout transaction commits.',
+      ],
+      snippetLabel: 'Atomic checkout handoff (Django)',
+      snippet: `with transaction.atomic():
+    sku = Product.objects.select_for_update().get(pk=item.sku_id)
+    sku.reserve(item.quantity)
+    order = Order.objects.create_from_cart(cart)
+    transaction.on_commit(lambda: generate_invoice.delay(order.id))`,
+    },
   },
   {
     slug: 'learning-management-system',
@@ -42,6 +88,21 @@ export const projects: Project[] = [
     stack: ['Django', 'SQL', 'Redis', 'Docker'],
     repo: null,
     demo: null,
+    details: {
+      problem:
+        'Role checks enforced only in front-end views allow unauthorized API mutations on course content or student progress records.',
+      architecture:
+        'Django service with explicit object-level permission classes separating instructor authoring, student enrolment/progress writes, and admin moderation, paired with Redis caching for read-heavy course syllabi.',
+      highlights: [
+        'Ordered lesson schema supporting clean reordering and per-lesson completion tracking.',
+        'Server-enforced role permissions verified on every endpoint, independent of client UI.',
+        'Cached course catalogue and lesson metadata invalidated on instructor publish.',
+      ],
+      snippetLabel: 'Enrolment & lesson progress flow',
+      snippet: `POST /api/courses/{slug}/enrol/     -> 201 Created
+PATCH /api/lessons/{id}/complete/   -> 200 OK (progress persisted)
+PUT  /api/courses/{slug}/lessons/   -> 403 Forbidden (student role)`,
+    },
   },
   {
     slug: 'rag-agent',
@@ -52,6 +113,21 @@ export const projects: Project[] = [
     stack: ['FastAPI', 'Python', 'Redis', 'Celery'],
     repo: null,
     demo: null,
+    details: {
+      problem:
+        'Embedding large document uploads inside an HTTP handler causes request timeouts and blocks other incoming queries.',
+      architecture:
+        'FastAPI ingestion endpoint immediately persists upload metadata and dispatches chunking + embedding to a Celery worker backed by Redis. Query requests perform top-k retrieval first and ground the generated reply strictly in retrieved passages.',
+      highlights: [
+        'Asynchronous document ingestion pipeline with job status polling via Redis.',
+        'Separation between indexing workers and low-latency FastAPI retrieval endpoints.',
+        'Typed Pydantic request/response schemas for predictable client integration.',
+      ],
+      snippetLabel: 'Async ingestion + grounded query',
+      snippet: `POST /api/documents/ingest   -> 202 Accepted { "job_id": "9a1e" }
+GET  /api/jobs/9a1e          -> 200 OK { "status": "indexed", "chunks": 42 }
+POST /api/query              -> 200 OK { "answer": "...", "sources": [...] }`,
+    },
   },
   {
     slug: 'agentic-ai',
@@ -62,6 +138,21 @@ export const projects: Project[] = [
     stack: ['FastAPI', 'Python', 'Celery', 'Redis'],
     repo: null,
     demo: null,
+    details: {
+      problem:
+        'Multi-step tool loops are hard to debug when tool inputs fail silently or when a slow external call ties up an API worker.',
+      architecture:
+        'FastAPI orchestration layer executing a typed Python tool registry with structured audit logging for every step. Long-running workflows hand off to Celery workers and record step transitions in Redis.',
+      highlights: [
+        'Strictly typed tool signatures validate arguments before execution.',
+        'Structured trace log captures each step, tool input, and output for replayability.',
+        'Worker offload keeps API workers responsive under multi-step workloads.',
+      ],
+      snippetLabel: 'Typed tool execution trace',
+      snippet: `[step 1] plan    -> ["fetch_records", "summarize_delta"]
+[step 2] tool    -> fetch_records(account="ops") -> ok (114ms)
+[step 3] worker  -> task c41b dispatched -> done`,
+    },
   },
   {
     slug: 'chat-bot',
@@ -72,6 +163,22 @@ export const projects: Project[] = [
     stack: ['FastAPI', 'Redis', 'Docker', 'Linux'],
     repo: null,
     demo: null,
+    details: {
+      problem:
+        'Waiting for full responses feels sluggish to users, while unbounded in-memory session histories leak RAM on long-running servers.',
+      architecture:
+        'FastAPI streaming endpoint (`StreamingResponse`) backed by Redis keys with sliding TTL expiry, packaged in Docker for predictable deployment on Linux hosts.',
+      highlights: [
+        'Token-by-token streaming lowers perceived latency for conversational replies.',
+        'Redis-backed session store with automatic TTL cleanup prevents state bloat.',
+        'Stateless API containers scale cleanly behind a reverse proxy.',
+      ],
+      snippetLabel: 'Streaming session lifecycle',
+      snippet: `POST /api/chat/stream  (session=sess_71a, TTL=1800s)
+<- event: token  "Checking "
+<- event: token  "your order status..."
+<- event: done   { "ttl_refreshed": true }`,
+    },
   },
 ]
 
@@ -153,3 +260,17 @@ export const stack: StackGroup[] = [
 ]
 
 export const CONTACT_EMAIL = 'modsahil.dev@gmail.com'
+
+/**
+ * Optional recruiter links. Populate any URL (or '/resume.pdf' in public/)
+ * and it will automatically appear in the Hero and Contact bands.
+ */
+export const PROFILE_LINKS: {
+  github: string | null
+  linkedin: string | null
+  resume: string | null
+} = {
+  github: null,
+  linkedin: null,
+  resume: null,
+}

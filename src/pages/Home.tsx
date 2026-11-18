@@ -1,8 +1,171 @@
-import { ArrowRight, ExternalLink, GitBranch } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  ExternalLink,
+  FileText,
+  GitBranch,
+  Layers,
+  X,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { BrandMark } from '@/components/Brand'
-import { certificates, CONTACT_EMAIL, projects, stack } from '@/data/portfolio'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  certificates,
+  CONTACT_EMAIL,
+  PROFILE_LINKS,
+  projects,
+  stack,
+  type Project,
+} from '@/data/portfolio'
 
 const ICON = 1.75
+
+const NAV_ITEMS = [
+  { id: 'projects', label: 'Projects' },
+  { id: 'certificates', label: 'Certificates' },
+  { id: 'work', label: 'Work' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'contact', label: 'Contact' },
+] as const
+
+const PROJECT_FILTERS = ['All', 'Django', 'FastAPI', 'PostgreSQL', 'Redis', 'Celery', 'Docker'] as const
+
+function matchesTool(project: Project, tool: string) {
+  if (tool === 'All') return true
+  if (tool === 'SQL') {
+    return project.stack.includes('SQL') || project.stack.includes('PostgreSQL')
+  }
+  return project.stack.includes(tool)
+}
+
+/* ---------- shared controls ---------- */
+
+function CopyEmailButton({
+  variant = 'band',
+  label = 'Copy email',
+}: {
+  variant?: 'band' | 'subtle'
+  label?: string
+}) {
+  const [copied, setCopied] = useState(false)
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL)
+      setCopied(true)
+      toast.success('Email copied to clipboard', {
+        description: CONTACT_EMAIL,
+      })
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast.error('Could not copy automatically', {
+        description: CONTACT_EMAIL,
+      })
+    }
+  }
+
+  if (variant === 'subtle') {
+    return (
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-band-border/80 px-2.5 py-1 font-mono text-xs text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent"
+        aria-label={`Copy ${CONTACT_EMAIL}`}
+      >
+        {copied ? (
+          <>
+            <Check size={13} strokeWidth={ICON} className="text-accent" aria-hidden="true" />
+            Copied
+          </>
+        ) : (
+          <>
+            <Copy size={13} strokeWidth={ICON} aria-hidden="true" />
+            {label}
+          </>
+        )}
+      </button>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-band-border px-5 py-3 text-sm font-medium text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent"
+    >
+      {copied ? (
+        <>
+          <Check size={16} strokeWidth={ICON} className="text-accent" aria-hidden="true" />
+          Copied
+        </>
+      ) : (
+        <>
+          <Copy size={16} strokeWidth={ICON} aria-hidden="true" />
+          {label}
+        </>
+      )}
+    </button>
+  )
+}
+
+function StickyNav({ activeSection, visible }: { activeSection: string; visible: boolean }) {
+  return (
+    <div
+      aria-hidden={!visible}
+      className={`fixed inset-x-0 top-0 z-40 border-b border-band-border/80 bg-band/95 text-band-ink backdrop-blur-md transition-all duration-200 ${
+        visible ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
+      }`}
+    >
+      <div className="mx-auto flex h-14 w-full max-w-content items-center justify-between gap-4 px-gutter">
+        <a
+          href="#"
+          tabIndex={visible ? 0 : -1}
+          className="inline-flex items-center gap-2.5 text-sm font-semibold text-band-ink"
+        >
+          <BrandMark className="size-7 text-accent" />
+          <span className="type-display hidden sm:inline">Mod Sahil</span>
+        </a>
+        <nav aria-label="Section navigation" className="flex items-center gap-1 overflow-x-auto sm:gap-2">
+          {NAV_ITEMS.map((item) => {
+            const active = activeSection === item.id
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                tabIndex={visible ? 0 : -1}
+                aria-current={active ? 'location' : undefined}
+                className={`whitespace-nowrap rounded-sm px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                  active
+                    ? 'bg-band-2 text-accent'
+                    : 'text-band-muted hover:text-band-ink'
+                }`}
+              >
+                {item.label}
+              </a>
+            )
+          })}
+        </nav>
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          tabIndex={visible ? 0 : -1}
+          className="hidden shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90 md:inline-flex"
+        >
+          Email Mod
+          <ArrowRight size={14} strokeWidth={ICON} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  )
+}
 
 /* ---------- first screen ---------- */
 
@@ -47,6 +210,36 @@ $ `}
   )
 }
 
+function ProfileLinkBar() {
+  const links = [
+    PROFILE_LINKS.github && { label: 'GitHub', href: PROFILE_LINKS.github, icon: GitBranch },
+    PROFILE_LINKS.linkedin && { label: 'LinkedIn', href: PROFILE_LINKS.linkedin, icon: ExternalLink },
+    PROFILE_LINKS.resume && { label: 'Resume (PDF)', href: PROFILE_LINKS.resume, icon: FileText },
+  ].filter(Boolean) as { label: string; href: string; icon: typeof ExternalLink }[]
+
+  if (links.length === 0) return null
+
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-band-muted">
+      {links.map((item) => {
+        const Icon = item.icon
+        return (
+          <a
+            key={item.label}
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center gap-1.5 transition-colors hover:text-band-ink"
+          >
+            <Icon size={15} strokeWidth={ICON} aria-hidden="true" />
+            {item.label}
+          </a>
+        )
+      })}
+    </div>
+  )
+}
+
 function Hero() {
   return (
     <header className="relative overflow-hidden bg-band text-band-ink">
@@ -60,18 +253,22 @@ function Hero() {
         }}
       />
       <div className="relative mx-auto w-full max-w-content px-gutter pb-16 pt-6 sm:pb-24 sm:pt-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandMark className="size-9 text-accent" />
             <span className="type-display text-base">Mod Sahil</span>
           </div>
-          <a
-            href="#projects"
-            className="hidden items-center gap-1.5 text-sm text-band-muted transition-colors hover:text-band-ink sm:inline-flex"
-          >
-            Projects
-            <ArrowRight size={16} strokeWidth={ICON} aria-hidden="true" />
-          </a>
+          <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-band-muted">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="transition-colors hover:text-band-ink"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
 
         <div className="mt-14 grid items-center gap-12 sm:mt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
@@ -104,6 +301,7 @@ function Hero() {
                 Email Mod
               </a>
             </div>
+            <ProfileLinkBar />
           </div>
 
           <div className="lg:-mr-24 xl:-mr-40">
@@ -121,42 +319,91 @@ const leadProject = projects[0]
 const asideProjects = projects.slice(1, 5)
 const lastProject = projects[5]
 
-function StackChips({ tools, className }: { tools: string[]; className?: string }) {
+function StackChips({
+  tools,
+  className,
+  activeTool,
+  onSelectTool,
+}: {
+  tools: string[]
+  className?: string
+  activeTool?: string
+  onSelectTool?: (tool: string) => void
+}) {
   return (
     <ul className={`flex flex-wrap gap-1.5${className ? ` ${className}` : ''}`}>
-      {tools.map((t) => (
-        <li
-          key={t}
-          className="rounded-sm bg-secondary px-2 py-1 font-mono text-[0.75rem] leading-none text-secondary-foreground"
-        >
-          {t}
-        </li>
-      ))}
+      {tools.map((t) => {
+        const isActive = activeTool === t
+        if (onSelectTool) {
+          return (
+            <li key={t}>
+              <button
+                type="button"
+                onClick={() => onSelectTool(isActive ? 'All' : t)}
+                className={`rounded-sm px-2 py-1 font-mono text-[0.75rem] leading-none transition-colors ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-secondary-foreground hover:bg-primary/10'
+                }`}
+              >
+                {t}
+              </button>
+            </li>
+          )
+        }
+        return (
+          <li
+            key={t}
+            className="rounded-sm bg-secondary px-2 py-1 font-mono text-[0.75rem] leading-none text-secondary-foreground"
+          >
+            {t}
+          </li>
+        )
+      })}
     </ul>
   )
 }
 
-function ProjectLinks({ repo, demo }: { repo: string | null; demo: string | null }) {
-  if (!repo && !demo) return null
+function ProjectActions({
+  project,
+  onInspect,
+  alignRight = false,
+}: {
+  project: Project
+  onInspect: (project: Project) => void
+  alignRight?: boolean
+}) {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
-      {repo && (
+    <div
+      className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium${
+        alignRight ? ' md:justify-end' : ''
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => onInspect(project)}
+        className="inline-flex min-h-10 items-center gap-1.5 text-primary underline decoration-accent-deep decoration-2 underline-offset-4 transition-opacity hover:opacity-80"
+      >
+        <Layers size={15} strokeWidth={ICON} aria-hidden="true" />
+        Architecture
+      </button>
+      {project.repo && (
         <a
-          href={repo}
+          href={project.repo}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 hover:underline"
+          className="inline-flex min-h-10 items-center gap-1.5 hover:underline"
         >
           <GitBranch size={16} strokeWidth={ICON} aria-hidden="true" />
           Code
         </a>
       )}
-      {demo && (
+      {project.demo && (
         <a
-          href={demo}
+          href={project.demo}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 hover:underline"
+          className="inline-flex min-h-10 items-center gap-1.5 hover:underline"
         >
           Live demo
           <ExternalLink size={16} strokeWidth={ICON} aria-hidden="true" />
@@ -166,9 +413,124 @@ function ProjectLinks({ repo, demo }: { repo: string | null; demo: string | null
   )
 }
 
-function Projects() {
+function ProjectDetailDialog({
+  project,
+  onClose,
+}: {
+  project: Project | null
+  onClose: () => void
+}) {
   return (
-    <section id="projects" className="scroll-mt-6 bg-background">
+    <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto border-border bg-card text-card-foreground sm:max-w-2xl">
+        {project && (
+          <>
+            <DialogHeader className="text-left">
+              <p className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                {project.kind}
+              </p>
+              <DialogTitle className="type-display text-2xl">{project.title}</DialogTitle>
+              <DialogDescription className="pt-1 text-base text-muted-foreground">
+                {project.summary}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-5 pt-2">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-md bg-secondary/70 p-4">
+                  <p className="font-label text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Problem
+                  </p>
+                  <p className="mt-2 text-sm text-foreground">{project.details.problem}</p>
+                </div>
+                <div className="rounded-md bg-secondary/70 p-4">
+                  <p className="font-label text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Architecture
+                  </p>
+                  <p className="mt-2 text-sm text-foreground">{project.details.architecture}</p>
+                </div>
+              </div>
+
+              <div>
+                <p className="font-label text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Engineering highlights
+                </p>
+                <ul className="mt-2.5 space-y-2">
+                  {project.details.highlights.map((item) => (
+                    <li key={item} className="flex gap-2.5 text-sm">
+                      <span aria-hidden="true" className="mt-2 h-px w-3.5 shrink-0 bg-accent-deep" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="overflow-hidden rounded-md border border-band-border bg-band text-band-ink">
+                <div className="border-b border-band-border px-3.5 py-2 font-mono text-[0.7rem] text-band-muted">
+                  {project.details.snippetLabel}
+                </div>
+                <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-band-ink">
+                  <code>{project.details.snippet}</code>
+                </pre>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+                <StackChips tools={project.stack} />
+                <div className="flex flex-wrap items-center gap-3">
+                  {project.repo && (
+                    <a
+                      href={project.repo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium hover:bg-secondary"
+                    >
+                      <GitBranch size={15} strokeWidth={ICON} aria-hidden="true" />
+                      View code
+                    </a>
+                  )}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Walkthrough: ${project.title}`)}`}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+                  >
+                    Ask for a walkthrough
+                    <ArrowRight size={15} strokeWidth={ICON} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function Projects({
+  selectedTool,
+  onSelectTool,
+}: {
+  selectedTool: string
+  onSelectTool: (tool: string) => void
+}) {
+  const [inspected, setInspected] = useState<Project | null>(null)
+
+  const filterButtons = useMemo(() => {
+    const base = [...PROJECT_FILTERS] as string[]
+    if (selectedTool !== 'All' && !base.includes(selectedTool)) {
+      base.push(selectedTool)
+    }
+    return base
+  }, [selectedTool])
+
+  const filtered = useMemo(
+    () => projects.filter((p) => matchesTool(p, selectedTool)),
+    [selectedTool],
+  )
+
+  const isFiltered = selectedTool !== 'All'
+
+  return (
+    <section id="projects" className="scroll-mt-16 bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
           <h2 className="text-[clamp(1.9rem,3.6vw,3rem)]">Six builds, two of them about money.</h2>
@@ -177,99 +539,199 @@ function Projects() {
             rest are the services around them.
           </p>
         </div>
-        <p className="mt-4 text-[0.8125rem] text-muted-foreground">
-          Repository and demo links are coming — ask me for a walkthrough in the meantime.
-        </p>
 
-        {/* lead card — wide, board-like */}
-        <article className="mt-10 grid gap-8 rounded-lg bg-card p-6 shadow-raised sm:p-9 lg:grid-cols-[1fr_auto] lg:items-start lg:gap-14">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-muted-foreground">01</span>
-              <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                {leadProject.kind}
-              </span>
-            </div>
-            <h3 className="mt-4 text-[clamp(1.6rem,3vw,2.25rem)]">{leadProject.title}</h3>
-            <p className="mt-4 max-w-prose text-muted-foreground">{leadProject.summary}</p>
-            <div className="mt-6">
-              <StackChips tools={leadProject.stack} />
-            </div>
-            {(leadProject.repo || leadProject.demo) && (
-              <div className="mt-6">
-                <ProjectLinks repo={leadProject.repo} demo={leadProject.demo} />
-              </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by stack">
+            {filterButtons.map((tool) => {
+              const active = selectedTool === tool
+              return (
+                <button
+                  key={tool}
+                  type="button"
+                  onClick={() => onSelectTool(tool)}
+                  aria-pressed={active}
+                  className={`rounded-sm px-2.5 py-1.5 font-mono text-xs transition-colors ${
+                    active
+                      ? 'bg-primary text-primary-foreground'
+                      : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary'
+                  }`}
+                >
+                  {tool}
+                </button>
+              )
+            })}
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={() => onSelectTool('All')}
+                className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-primary"
+              >
+                <X size={13} strokeWidth={ICON} aria-hidden="true" />
+                Reset
+              </button>
             )}
           </div>
-          <div className="rounded-md bg-band p-5 text-band-muted lg:w-64">
-            <p className="font-label text-[0.68rem] uppercase tracking-[0.14em]">Aggregated in SQL</p>
-            <dl className="mt-4 space-y-3 font-mono text-xs">
-              <div className="flex items-baseline justify-between gap-3">
-                <dt>month</dt>
-                <dd className="text-band-ink">2025-04</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <dt>rows</dt>
-                <dd className="text-band-ink">1 query</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <dt>budget</dt>
-                <dd className="text-accent">tracked</dd>
-              </div>
-            </dl>
-          </div>
-        </article>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {asideProjects.map((p, i) => (
-            <article
-              key={p.slug}
-              className="flex flex-col rounded-lg border border-border bg-card p-6 transition-shadow duration-200 hover:shadow-raised"
-            >
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-muted-foreground">
-                  {String(i + 2).padStart(2, '0')}
-                </span>
-                <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                  {p.kind}
-                </span>
-              </div>
-              <h3 className="mt-3 text-xl">{p.title}</h3>
-          <p className="mt-3 flex-1 text-base text-muted-foreground">{p.summary}</p>
-              <div className="mt-5">
-                <StackChips tools={p.stack} />
-              </div>
-              {(p.repo || p.demo) && (
-                <div className="mt-5 border-t border-border pt-4">
-                  <ProjectLinks repo={p.repo} demo={p.demo} />
-                </div>
-              )}
-            </article>
-          ))}
+          <p className="text-[0.8125rem] text-muted-foreground">
+            {isFiltered
+              ? `Showing ${filtered.length} of ${projects.length} builds using ${selectedTool}`
+              : 'Select any build to inspect its architecture — public repo links coming soon.'}
+          </p>
         </div>
 
-        {/* the sixth build closes the board on its own line, quieter than the two-up */}
-        <article className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-muted-foreground">06</span>
-              <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                {lastProject.kind}
-              </span>
+        {isFiltered ? (
+          filtered.length === 0 ? (
+            <div className="mt-10 rounded-lg border border-border bg-card p-8 text-center">
+              <p className="text-muted-foreground">
+                No builds are tagged directly with <span className="font-mono text-foreground">{selectedTool}</span>.
+              </p>
+              <button
+                type="button"
+                onClick={() => onSelectTool('All')}
+                className="mt-4 inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              >
+                Show all six builds
+              </button>
             </div>
-            <h3 className="mt-3 text-xl">{lastProject.title}</h3>
-            <p className="mt-3 max-w-prose text-base text-muted-foreground">{lastProject.summary}</p>
-          </div>
-          <div className="md:text-right">
-            <StackChips tools={lastProject.stack} className="md:justify-end" />
-            {(lastProject.repo || lastProject.demo) && (
-              <div className="mt-4">
-                <ProjectLinks repo={lastProject.repo} demo={lastProject.demo} />
+          ) : (
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {filtered.map((p) => {
+                const index = projects.findIndex((item) => item.slug === p.slug) + 1
+                return (
+                  <article
+                    key={p.slug}
+                    className="flex flex-col rounded-lg border border-border bg-card p-6 transition-shadow duration-200 hover:shadow-raised"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {String(index).padStart(2, '0')}
+                      </span>
+                      <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                        {p.kind}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-xl">{p.title}</h3>
+                    <p className="mt-3 flex-1 text-base text-muted-foreground">{p.summary}</p>
+                    <div className="mt-5">
+                      <StackChips
+                        tools={p.stack}
+                        activeTool={selectedTool}
+                        onSelectTool={onSelectTool}
+                      />
+                    </div>
+                    <div className="mt-5 border-t border-border pt-3">
+                      <ProjectActions project={p} onInspect={setInspected} />
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )
+        ) : (
+          <>
+            {/* lead card — wide, board-like */}
+            <article className="mt-10 grid gap-8 rounded-lg bg-card p-6 shadow-raised sm:p-9 lg:grid-cols-[1fr_auto] lg:items-start lg:gap-14">
+              <div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-muted-foreground">01</span>
+                  <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                    {leadProject.kind}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[clamp(1.6rem,3vw,2.25rem)]">{leadProject.title}</h3>
+                <p className="mt-4 max-w-prose text-muted-foreground">{leadProject.summary}</p>
+                <div className="mt-6">
+                  <StackChips
+                    tools={leadProject.stack}
+                    activeTool={selectedTool}
+                    onSelectTool={onSelectTool}
+                  />
+                </div>
+                <div className="mt-5">
+                  <ProjectActions project={leadProject} onInspect={setInspected} />
+                </div>
               </div>
-            )}
-          </div>
-        </article>
+              <div className="rounded-md bg-band p-5 text-band-muted lg:w-64">
+                <p className="font-label text-[0.68rem] uppercase tracking-[0.14em]">
+                  Aggregated in SQL
+                </p>
+                <dl className="mt-4 space-y-3 font-mono text-xs">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt>month</dt>
+                    <dd className="text-band-ink">2025-04</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt>rows</dt>
+                    <dd className="text-band-ink">1 query</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt>budget</dt>
+                    <dd className="text-accent">tracked</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {asideProjects.map((p, i) => (
+                <article
+                  key={p.slug}
+                  className="flex flex-col rounded-lg border border-border bg-card p-6 transition-shadow duration-200 hover:shadow-raised"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {String(i + 2).padStart(2, '0')}
+                    </span>
+                    <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                      {p.kind}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-xl">{p.title}</h3>
+                  <p className="mt-3 flex-1 text-base text-muted-foreground">{p.summary}</p>
+                  <div className="mt-5">
+                    <StackChips
+                      tools={p.stack}
+                      activeTool={selectedTool}
+                      onSelectTool={onSelectTool}
+                    />
+                  </div>
+                  <div className="mt-5 border-t border-border pt-3">
+                    <ProjectActions project={p} onInspect={setInspected} />
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* the sixth build closes the board on its own line, quieter than the two-up */}
+            <article className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-muted-foreground">06</span>
+                  <span className="font-label text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                    {lastProject.kind}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-xl">{lastProject.title}</h3>
+                <p className="mt-3 max-w-prose text-base text-muted-foreground">
+                  {lastProject.summary}
+                </p>
+              </div>
+              <div className="md:text-right">
+                <StackChips
+                  tools={lastProject.stack}
+                  className="md:justify-end"
+                  activeTool={selectedTool}
+                  onSelectTool={onSelectTool}
+                />
+                <div className="mt-3">
+                  <ProjectActions project={lastProject} onInspect={setInspected} alignRight />
+                </div>
+              </div>
+            </article>
+          </>
+        )}
       </div>
+
+      <ProjectDetailDialog project={inspected} onClose={() => setInspected(null)} />
     </section>
   )
 }
@@ -279,7 +741,7 @@ function Projects() {
 function Certificates() {
   const issuers = ['HackerRank', 'Udemy'] as const
   return (
-    <section id="certificates" className="scroll-mt-6 bg-secondary">
+    <section id="certificates" className="scroll-mt-16 bg-secondary">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-20">
           <div>
@@ -356,7 +818,7 @@ const work = [
 
 function Work() {
   return (
-    <section id="work" className="scroll-mt-6 bg-background">
+    <section id="work" className="scroll-mt-16 bg-background">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <h2 className="text-[clamp(1.9rem,3.6vw,3rem)]">Work</h2>
         {work.map((w) => (
@@ -393,13 +855,20 @@ function Work() {
 
 /* ---------- stack ---------- */
 
-function Stack() {
+function Stack({ onSelectTool }: { onSelectTool: (tool: string) => void }) {
+  function handleToolClick(tool: string) {
+    onSelectTool(tool)
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
-    <section id="stack" className="scroll-mt-6 bg-secondary">
+    <section id="stack" className="scroll-mt-16 bg-secondary">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-[clamp(1.9rem,3.6vw,3rem)]">The stack</h2>
-          <p className="text-sm text-muted-foreground">Nine tools, grouped by the job they do.</p>
+          <p className="text-sm text-muted-foreground">
+            Nine tools, grouped by the job they do. Select a tool to filter matching builds.
+          </p>
         </div>
         <dl className="mt-10 grid gap-8 border-t border-border pt-8 md:grid-cols-3 md:gap-12">
           {stack.map((group, gi) => (
@@ -412,14 +881,29 @@ function Stack() {
               </dt>
               <dd className="mt-2 text-sm text-muted-foreground">{group.note}</dd>
               <dd className="mt-4 flex flex-wrap gap-1.5">
-                {group.tools.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-xs"
-                  >
-                    {t}
-                  </span>
-                ))}
+                {group.tools.map((t) => {
+                  const hasBuilds = projects.some((p) => matchesTool(p, t))
+                  if (!hasBuilds) {
+                    return (
+                      <span
+                        key={t}
+                        className="rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-xs"
+                      >
+                        {t}
+                      </span>
+                    )
+                  }
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => handleToolClick(t)}
+                      className="rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-xs transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                    >
+                      {t}
+                    </button>
+                  )
+                })}
               </dd>
             </div>
           ))}
@@ -433,7 +917,7 @@ function Stack() {
 
 function Contact() {
   return (
-    <section id="contact" className="scroll-mt-6 bg-band text-band-ink">
+    <section id="contact" className="scroll-mt-16 bg-band text-band-ink">
       <div className="mx-auto w-full max-w-content px-gutter py-section">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
@@ -446,17 +930,24 @@ function Contact() {
             <p className="mt-5 max-w-md text-band-muted">
               Fastest route is email — a short note about the role or the project is enough.
             </p>
+            <ProfileLinkBar />
           </div>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-flex min-h-12 items-center gap-2 self-start rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent lg:self-end"
-          >
-            Email Mod
-            <ArrowRight size={18} strokeWidth={ICON} aria-hidden="true" />
-          </a>
+          <div className="flex flex-col gap-3 sm:flex-row lg:self-end">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent"
+            >
+              Email Mod
+              <ArrowRight size={18} strokeWidth={ICON} aria-hidden="true" />
+            </a>
+            <CopyEmailButton />
+          </div>
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-band-border pt-6 text-sm text-band-muted">
-          <span className="font-mono">{CONTACT_EMAIL}</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono">{CONTACT_EMAIL}</span>
+            <CopyEmailButton variant="subtle" label="Copy" />
+          </div>
           <span>Mod Sahil · Python back-end · B.Com</span>
         </div>
       </div>
@@ -465,14 +956,52 @@ function Contact() {
 }
 
 export default function Home() {
+  const [selectedTool, setSelectedTool] = useState<string>('All')
+  const [stickyVisible, setStickyVisible] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>('projects')
+
+  useEffect(() => {
+    const onScroll = () => {
+      setStickyVisible(window.scrollY > 360)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      Boolean,
+    ) as HTMLElement[]
+    if (sections.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id)
+        }
+      },
+      { rootMargin: '-20% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] },
+    )
+
+    sections.forEach((sec) => observer.observe(sec))
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <main>
-      <Hero />
-      <Projects />
-      <Certificates />
-      <Work />
-      <Stack />
-      <Contact />
-    </main>
+    <>
+      <StickyNav activeSection={activeSection} visible={stickyVisible} />
+      <main>
+        <Hero />
+        <Projects selectedTool={selectedTool} onSelectTool={setSelectedTool} />
+        <Certificates />
+        <Work />
+        <Stack onSelectTool={setSelectedTool} />
+        <Contact />
+      </main>
+    </>
   )
 }
