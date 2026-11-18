@@ -311,18 +311,23 @@ export const stack: StackGroup[] = [
   },
 ]
 
-export const CONTACT_EMAIL = 'modsahilprof0@gmail.com'
+function readEnv(value: string | undefined): string | null {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : null
+}
+
+export const CONTACT_EMAIL: string | null = readEnv(import.meta.env.VITE_CONTACT_EMAIL)
 
 /**
- * Optional recruiter links. Populate any URL (or '/resume.pdf' in public/)
- * and it will automatically appear in the Hero and Contact bands.
+ * Optional recruiter links loaded from .env (see .env.example).
+ * Populated URLs (or '/resume.pdf' in public/) appear automatically in Hero and Contact.
  */
 export const PROFILE_LINKS: {
   github: string | null
   linkedin: string | null
   resume: string | null
 } = {
-  github: null,
-  linkedin: null,
-  resume: null,
+  github: readEnv(import.meta.env.VITE_GITHUB_URL),
+  linkedin: readEnv(import.meta.env.VITE_LINKEDIN_URL),
+  resume: readEnv(import.meta.env.VITE_RESUME_URL),
 }

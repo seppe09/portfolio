@@ -72,17 +72,20 @@ function CopyEmailButton({
 }) {
   const [copied, setCopied] = useState(false)
 
+  if (!CONTACT_EMAIL) return null
+  const email = CONTACT_EMAIL
+
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL)
+      await navigator.clipboard.writeText(email)
       setCopied(true)
       toast.success('Email copied to clipboard', {
-        description: CONTACT_EMAIL,
+        description: email,
       })
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
       toast.error('Could not copy automatically', {
-        description: CONTACT_EMAIL,
+        description: email,
       })
     }
   }
@@ -93,7 +96,7 @@ function CopyEmailButton({
         type="button"
         onClick={handleCopy}
         className={`inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-band-border/80 px-3 py-1 font-mono text-xs text-band-ink transition-colors hover:border-band-ink focus-visible:outline-accent sm:min-h-9 sm:px-2.5${className ? ` ${className}` : ''}`}
-        aria-label={`Copy ${CONTACT_EMAIL}`}
+        aria-label={`Copy ${email}`}
       >
         {copied ? (
           <>
@@ -189,14 +192,18 @@ function MobileMenu({
         </nav>
 
         <div className="mt-auto space-y-3 border-t border-band-border px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
-          >
-            Email Mod
-            <ArrowRight size={16} strokeWidth={ICON} aria-hidden="true" />
-          </a>
-          <CopyEmailButton />
+          {CONTACT_EMAIL && (
+            <>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+              >
+                Email Mod
+                <ArrowRight size={16} strokeWidth={ICON} aria-hidden="true" />
+              </a>
+              <CopyEmailButton />
+            </>
+          )}
           <ProfileLinkBar />
         </div>
       </SheetContent>
@@ -245,15 +252,17 @@ function StickyNav({ activeSection, visible }: { activeSection: string; visible:
           })}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            tabIndex={visible ? 0 : -1}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90 md:min-h-9"
-          >
-            <span className="sm:hidden">Email</span>
-            <span className="hidden sm:inline">Email Mod</span>
-            <ArrowRight size={14} strokeWidth={ICON} aria-hidden="true" />
-          </a>
+          {CONTACT_EMAIL && (
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              tabIndex={visible ? 0 : -1}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90 md:min-h-9"
+            >
+              <span className="sm:hidden">Email</span>
+              <span className="hidden sm:inline">Email Mod</span>
+              <ArrowRight size={14} strokeWidth={ICON} aria-hidden="true" />
+            </a>
+          )}
           <MobileMenu activeSection={activeSection} tabIndex={visible ? 0 : -1} />
         </div>
       </div>
@@ -689,13 +698,15 @@ function ProjectDetailDialog({
                       View code
                     </a>
                   )}
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Walkthrough: ${project.title}`)}`}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 sm:min-h-10 sm:w-auto"
-                  >
-                    Ask for a walkthrough
-                    <ArrowRight size={15} strokeWidth={ICON} aria-hidden="true" />
-                  </a>
+                  {CONTACT_EMAIL && (
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Walkthrough: ${project.title}`)}`}
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 sm:min-h-10 sm:w-auto"
+                    >
+                      Ask for a walkthrough
+                      <ArrowRight size={15} strokeWidth={ICON} aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -1158,27 +1169,33 @@ function Contact() {
             </p>
             <ProfileLinkBar />
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:self-end">
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
-            >
-              Email Mod
-              <ArrowRight
-                size={18}
-                strokeWidth={ICON}
-                aria-hidden="true"
-                className="transition-transform duration-150 group-hover:translate-x-0.5"
-              />
-            </a>
-            <CopyEmailButton />
-          </div>
+          {CONTACT_EMAIL && (
+            <div className="flex flex-col gap-3 sm:flex-row lg:self-end">
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-4 text-base font-semibold text-primary transition-opacity hover:opacity-90 focus-visible:outline-accent sm:w-auto"
+              >
+                Email Mod
+                <ArrowRight
+                  size={18}
+                  strokeWidth={ICON}
+                  aria-hidden="true"
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
+              </a>
+              <CopyEmailButton />
+            </div>
+          )}
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-band-border pt-6 text-sm text-band-muted">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="break-all font-mono">{CONTACT_EMAIL}</span>
-            <CopyEmailButton variant="subtle" label="Copy" />
-          </div>
+          {CONTACT_EMAIL ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="break-all font-mono">{CONTACT_EMAIL}</span>
+              <CopyEmailButton variant="subtle" label="Copy" />
+            </div>
+          ) : (
+            <span className="font-mono text-xs">Configure VITE_CONTACT_EMAIL in .env</span>
+          )}
           <span>Mod Sahil · Python back-end · B.Com</span>
         </div>
       </div>
