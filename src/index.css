@@ -160,3 +160,47 @@
   background-size: 28px 28px;
 }
 
+/* ── print stylesheet ───────────────────────────────── */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #121212 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Hide navigation, mobile menu, search bar, and interactive buttons */
+  header nav,
+  footer nav,
+  .no-scrollbar,
+  input[type='search'],
+  button,
+  .animate-float,
+  .animate-float-slow,
+  .animate-pulse-glow,
+  .dot-grid {
+    display: none !important;
+  }
+
+  /* Keep article cards clean and avoid breaking across pages */
+  article,
+  section,
+  li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  /* Ensure card borders print softly */
+  .bg-card {
+    background: #fbfbfb !important;
+    border: 1px solid #e0e0e0 !important;
+  }
+}
+
+
